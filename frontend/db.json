@@ -1,19 +1,127 @@
+
 {
-  "usuarios": [
+  "marcas": [
     {
-      "nome": "MONICA J. SILVA",
-      "email": "monica@gmail.com",
-      "senha": "123456",
-      "status": "inativo",
-      "id": "137c"
+      "id": "1",
+      "nome": "Volkswagen"
     },
     {
-      "nome": "MIGULE C. ",
-      "email": "miguel@gmail.com",
-      "senha": "dandan",
-      "status": "inativo",
-      "id": "0f1d"
+      "id": "2",
+      "nome": "Fiat"
+    },
+    {
+      "id": "3",
+      "nome": "Toyota"
     }
-  
-  ]
+  ],
+  "categorias": [
+    {
+      "id": "1",
+      "nome": "Econômico",
+      "valorLocacao": 120.0
+    },
+    {
+      "id": "2",
+      "nome": "Intermediário",
+      "valorLocacao": 150.0
+    },
+    {
+      "id": "3",
+      "nome": "SUV",
+      "valorLocacao": 250.0
+    }
+  ],
+  "modelos": [
+    {
+      "id": "1",
+      "nome": "Gol",
+      "ano": 2024,
+      "marcaId": "1",
+      "categoriaId": "1"
+    },
+    {
+      "id": "2",
+      "nome": "Argo",
+      "ano": 2024,
+      "marcaId": "2",
+      "categoriaId": "2"
+    },
+    {
+      "id": "3",
+      "nome": "Corolla Cross",
+      "ano": 2024,
+      "marcaId": "3",
+      "categoriaId": "3"
+    }
+  ],
+  "veiculos": [
+    {
+      "id": "1",
+      "chassi": "9BWZZZ377VT004251",
+      "placa": "ABC1D23",
+      "anoFabricacao": 2024,
+      "cor": "Prata",
+      "kmRodado": 15000,
+      "modeloId": "1",
+      "imagem": ""
+    },
+    {
+      "id": "2",
+      "chassi": "9BD12345678900002",
+      "placa": "DEF2E34",
+      "anoFabricacao": 2024,
+      "cor": "Branco",
+      "kmRodado": 8000,
+      "modeloId": "2",
+      "imagem": ""
+    },
+    {
+      "id": "3",
+      "chassi": "9BR12345678900003",
+      "placa": "GHI3F45",
+      "anoFabricacao": 2024,
+      "cor": "Preto",
+      "kmRodado": 12000,
+      "modeloId": "3",
+      "imagem": ""
+    }
+  ],
+  "manutencoes": [],
+  "clientes": [
+    {
+      "id": "1",
+      "nome": "João Silva",
+      "cpf": "00000000001",
+      "cnh": "00000000001",
+      "validadeCnh": "2030-12-31",
+      "telefone": "(62) 90000-0001",
+      "email": "joao@example.com",
+      "endereco": "Rua Exemplo, 100"
+    },
+    {
+      "id": "2",
+      "nome": "Maria Oliveira",
+      "cpf": "00000000002",
+      "cnh": "00000000002",
+      "validadeCnh": "2030-10-20",
+      "telefone": "(62) 90000-0002",
+      "email": "maria@example.com",
+      "endereco": "Rua Exemplo, 200"
+    },
+    {
+      "id": "3",
+      "nome": "Pedro Santos",
+      "cpf": "00000000003",
+      "cnh": "00000000003",
+      "validadeCnh": "2030-08-15",
+      "telefone": "(62) 90000-0003",
+      "email": "pedro@example.com",
+      "endereco": "Rua Exemplo, 300"
+    }
+  ],
+  "locacoes": [],
+  "contratos": [],
+  "vistorias": [],
+  "pagamentos": [],
+  "notasFiscais": []
 }
