@@ -1,0 +1,19 @@
+
+.layout-principal {
+    min-height: calc(100vh - 56px);
+}
+
+.menu-lateral .nav-link {
+    display: flex;
+    align-items: center;
+}
+
+.menu-lateral .nav-link:hover:not(.active) {
+    background-color: #e9ecef;
+}
+
+@media (max-width: 767px) {
+    .menu-lateral {
+        border-bottom: 1px solid #dee2e6;
+    }
+}

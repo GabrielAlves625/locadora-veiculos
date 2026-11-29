@@ -1,46 +1,45 @@
+
 import { NavLink } from "react-router-dom";
 
 export const Nav = () => {
 
-const links = [
-    { nome: "Início", rota: "/" },
-    { nome: "Marcas", rota: "/marcas" },
-    { nome: "Categorias", rota: "/categorias" },
-    { nome: "Modelos", rota: "/modelos" },
-    { nome: "Veículos", rota: "/veiculos" },
-    { nome: "Clientes", rota: "/clientes" },
-    { nome: "Manutenções", rota: "/manutencoes" },
-    { nome: "Locações", rota: "/locacoes" },
-    { nome: "Sobre", rota: "/sobre" }
-];
+    const links = [
+        { nome: "Início", rota: "/", icone: "bi-house-door" },
+        { nome: "Marcas", rota: "/marcas", icone: "bi-tags" },
+        { nome: "Categorias", rota: "/categorias", icone: "bi-grid" },
+        { nome: "Modelos", rota: "/modelos", icone: "bi-list-ul" },
+        { nome: "Veículos", rota: "/veiculos", icone: "bi-car-front" },
+        { nome: "Clientes", rota: "/clientes", icone: "bi-people" },
+        { nome: "Manutenções", rota: "/manutencoes", icone: "bi-tools" },
+        { nome: "Locações", rota: "/locacoes", icone: "bi-calendar-check" },
+    ];
+
     return (
-        <nav className="navbar bg-dark mb-4 shadow-sm" data-bs-theme="dark">
-            <div className="container-fluid gap-3">
+        <nav className="d-flex flex-column p-3">
 
-                <NavLink className="navbar-brand fw-bold" to="/">
-                    <i className="bi bi-car-front-fill me-2"></i>
-                    Locadora de Veículos
-                </NavLink>
+            <h6 className="text-secondary text-uppercase mb-3">
+                Menu principal
+            </h6>
 
-                <ul className="nav flex-wrap">
-                    {links.map((link) => (
-                        <li className="nav-item" key={link.rota}>
-                            <NavLink
-                                to={link.rota}
-                                end
-                                className={({ isActive }) =>
-                                    `nav-link text-white rounded ${
-                                        isActive ? "bg-primary" : ""
-                                    }`
-                                }
-                            >
-                                {link.nome}
-                            </NavLink>
-                        </li>
-                    ))}
-                </ul>
+            <ul className="nav nav-pills flex-column gap-1">
+                {links.map((link) => (
+                    <li className="nav-item" key={link.rota}>
+                        <NavLink
+                            to={link.rota}
+                            end={link.rota === "/"}
+                            className={({ isActive }) =>
+                                `nav-link ${
+                                    isActive ? "active" : "text-dark"
+                                }`
+                            }
+                        >
+                            <i className={`bi ${link.icone} me-2`}></i>
+                            {link.nome}
+                        </NavLink>
+                    </li>
+                ))}
+            </ul>
 
-            </div>
         </nav>
     );
 };
