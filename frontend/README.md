@@ -3,9 +3,7 @@
 
 ## Identificação
 
-- Aluno: SEU NOME COMPLETO
-- Curso: Ciência da Computação
-- Instituição: PUC Goiás
+- Aluno: Gabriel Alves de Souza
 
 ## Descrição
 
