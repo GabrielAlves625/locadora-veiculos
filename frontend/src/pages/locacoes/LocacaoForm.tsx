@@ -9,10 +9,8 @@ import type { Cliente } from "../../models/Cliente";
 import type { Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
 import type { Categoria } from "../../models/Categoria";
-import type { Locacao } from "../../models/Locacao";
 import type { Vistoria } from "../../models/Vistoria";
-
-import { locacaoInicial } from "../../models/Locacao";
+import { locacaoInicial, type Locacao } from "../../models/Locacao";
 import { calcularDiarias } from "../../service/locacaoUtils";
 
 interface LocacaoFormProps {
@@ -26,64 +24,50 @@ interface LocacaoFormProps {
 }
 
 export const LocacaoForm = ({
-    clientes,
-    veiculos,
-    modelos,
-    categorias,
-    onSave,
-    onCancel,
-    salvando
+    clientes, veiculos, modelos, categorias,
+    onSave, onCancel, salvando
 }: LocacaoFormProps) => {
 
-    const [locacao, setLocacao] = useState<Locacao>({
-        ...locacaoInicial
-    });
-
+    const [locacao, setLocacao] = useState<Locacao>({ ...locacaoInicial });
     const [combustivel, setCombustivel] = useState("Cheio");
     const [observacoes, setObservacoes] = useState("");
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [erros, setErros] = useState<Record<string, string>>({});
 
-    const veiculo = veiculos.find(
-        v => v.id === locacao.veiculoId
-    );
-
-    const modelo = modelos.find(
-        m => m.id === veiculo?.modeloId
-    );
-
-    const categoria = categorias.find(
-        c => c.id === modelo?.categoriaId
-    );
+    const veiculo = veiculos.find(v => v.id === locacao.veiculoId);
+    const modelo = modelos.find(m => m.id === veiculo?.modeloId);
+    const categoria = categorias.find(c => c.id === modelo?.categoriaId);
 
     const diaria = categoria?.valorLocacao ?? 0;
-
     const diarias = calcularDiarias(
-        locacao.dataRetirada,
-        locacao.dataDevolucaoPrevista
+        locacao.dataRetirada, locacao.dataDevolucaoPrevista
     );
-
     const total = diaria * diarias;
 
+    const selecionarVeiculo = (id: string) => {
+        const v = veiculos.find(v => v.id === id);
+
+        setLocacao({
+            ...locacao,
+            veiculoId: id,
+            kmRetirada: v?.kmRodado ?? 0
+        });
+    };
+
     const salvar = () => {
-
         const novosErros: Record<string, string> = {};
-
-        const cliente = clientes.find(
-            c => c.id === locacao.clienteId
-        );
+        const cliente = clientes.find(c => c.id === locacao.clienteId);
 
         if (!cliente) {
             novosErros.clienteId = "Selecione um cliente.";
-        } else if (
-            !cliente.validadeCnh ||
-            cliente.validadeCnh.slice(0, 10) <
-            locacao.dataRetirada.slice(0, 10)
-        ) {
+        } else if (!cliente.validadeCnh ||
+            cliente.validadeCnh.slice(0, 10) < locacao.dataRetirada.slice(0, 10)) {
             novosErros.clienteId = "O cliente possui CNH vencida.";
         }
 
         if (!veiculo) {
             novosErros.veiculoId = "Selecione um veículo.";
+        } else if (!Number.isFinite(diaria) || diaria <= 0) {
+            novosErros.veiculoId = "Veículo sem diária válida.";
         }
 
         if (!locacao.dataRetirada) {
@@ -95,124 +79,84 @@ export const LocacaoForm = ({
                 "A devolução deve ser posterior à retirada.";
         }
 
-        if (
-            !Number.isFinite(locacao.kmRetirada) ||
-            locacao.kmRetirada < (veiculo?.kmRodado ?? 0)
-        ) {
-            novosErros.kmRetirada =
-                "Quilometragem inferior à registrada no veículo.";
+        if (!Number.isFinite(locacao.kmRetirada) ||
+            locacao.kmRetirada < (veiculo?.kmRodado ?? 0)) {
+            novosErros.kmRetirada = "Informe uma quilometragem válida.";
         }
 
-        if (diaria <= 0) {
-            novosErros.veiculoId = "Veículo sem diária válida.";
+        if (!combustivel) {
+            novosErros.combustivel = "Selecione o nível de combustível.";
         }
 
-        setErrors(novosErros);
+        setErros(novosErros);
 
-        if (Object.keys(novosErros).length > 0) {
-            return;
-        }
+        if (Object.keys(novosErros).length > 0) return;
 
-        const novaLocacao: Locacao = {
-            ...locacao,
-            valorTotal: total,
-            status: "ABERTA"
-        };
-
-        const vistoria: Vistoria = {
-            tipo: "RETIRADA",
-            data: locacao.dataRetirada,
-            km: locacao.kmRetirada,
-            nivelCombustivel: combustivel,
-            observacoes,
-            locacaoId: ""
-        };
-
-        onSave(novaLocacao, vistoria);
+        onSave(
+            { ...locacao, valorTotal: total, status: "ABERTA" },
+            {
+                tipo: "RETIRADA",
+                data: locacao.dataRetirada,
+                km: locacao.kmRetirada,
+                nivelCombustivel: combustivel,
+                observacoes,
+                locacaoId: ""
+            }
+        );
     };
+
+    const moeda = (valor: number) =>
+        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
     return (
         <Card title="Nova locação">
-
             <div className="row g-3">
-
                 <div className="col-md-6">
-                    <Select
-                        label="Cliente"
-                        name="clienteId"
+                    <Select label="Cliente" name="clienteId"
                         value={locacao.clienteId}
                         options={clientes.map(c => ({
-                            value: c.id ?? "",
-                            label: c.nome
+                            value: c.id ?? "", label: c.nome
                         }))}
-                        onChange={value => setLocacao({
-                            ...locacao,
-                            clienteId: value
-                        })}
-                        error={errors.clienteId}
-                    />
+                        onChange={value => setLocacao({ ...locacao, clienteId: value })}
+                        error={erros.clienteId} />
                 </div>
 
                 <div className="col-md-6">
-                    <Select
-                        label="Veículo disponível"
-                        name="veiculoId"
+                    <Select label="Veículo disponível" name="veiculoId"
                         value={locacao.veiculoId}
                         options={veiculos.map(v => ({
                             value: v.id ?? "",
-                            label: `${v.placa} - ${
-                                modelos.find(m => m.id === v.modeloId)?.nome
-                                ?? v.cor
-                            }`
+                            label: `${v.placa} - ${modelos.find(m =>
+                                m.id === v.modeloId)?.nome ?? v.cor}`
                         }))}
-                        onChange={value => setLocacao({
-                            ...locacao,
-                            veiculoId: value,
-                            kmRetirada: veiculos.find(
-                                v => v.id === value
-                            )?.kmRodado ?? 0
-                        })}
-                        error={errors.veiculoId}
-                    />
+                        onChange={selecionarVeiculo}
+                        error={erros.veiculoId} />
                 </div>
 
                 <div className="col-md-6">
-                    <Input
-                        label="Data e hora da retirada"
-                        id="dataRetirada"
-                        type="datetime-local"
+                    <Input label="Data e hora da retirada"
+                        id="dataRetirada" type="datetime-local"
                         value={locacao.dataRetirada}
-                        onChange={value => setLocacao({
-                            ...locacao,
-                            dataRetirada: value
-                        })}
-                        error={errors.dataRetirada}
-                    />
+                        onChange={value => setLocacao({ ...locacao, dataRetirada: value })}
+                        error={erros.dataRetirada} />
                 </div>
 
                 <div className="col-md-6">
-                    <Input
-                        label="Previsão de devolução"
-                        id="dataDevolucaoPrevista"
-                        type="datetime-local"
+                    <Input label="Previsão de devolução"
+                        id="dataDevolucaoPrevista" type="datetime-local"
                         value={locacao.dataDevolucaoPrevista}
                         onChange={value => setLocacao({
-                            ...locacao,
-                            dataDevolucaoPrevista: value
+                            ...locacao, dataDevolucaoPrevista: value
                         })}
-                        error={errors.dataDevolucaoPrevista}
-                    />
+                        error={erros.dataDevolucaoPrevista} />
                 </div>
-
             </div>
 
             <div className="alert alert-info mt-4">
-
                 <div className="row">
-
                     <div className="col-md-4">
                         <strong>Valor da diária</strong>
-                        <p>R$ {diaria.toFixed(2)}</p>
+                        <p>{moeda(diaria)}</p>
                     </div>
 
                     <div className="col-md-4">
@@ -222,42 +166,28 @@ export const LocacaoForm = ({
 
                     <div className="col-md-4">
                         <strong>Total estimado</strong>
-                        <h4>
-                            {total.toLocaleString("pt-BR", {
-                                style: "currency",
-                                currency: "BRL"
-                            })}
-                        </h4>
+                        <h4>{moeda(total)}</h4>
                     </div>
-
                 </div>
-
             </div>
 
             <hr />
-
             <h5>Vistoria de retirada</h5>
 
             <div className="row g-3">
-
                 <div className="col-md-6">
-                    <Input
-                        label="Quilometragem de retirada"
-                        id="kmRetirada"
-                        type="number"
+                    <Input label="Quilometragem de retirada"
+                        id="kmRetirada" type="number"
                         value={String(locacao.kmRetirada)}
                         onChange={value => setLocacao({
-                            ...locacao,
-                            kmRetirada: Number(value)
+                            ...locacao, kmRetirada: value.trim() === ""
+                                ? NaN : Number(value)
                         })}
-                        error={errors.kmRetirada}
-                    />
+                        error={erros.kmRetirada} />
                 </div>
 
                 <div className="col-md-6">
-                    <Select
-                        label="Nível de combustível"
-                        name="combustivel"
+                    <Select label="Nível de combustível" name="combustivel"
                         value={combustivel}
                         options={[
                             { value: "Cheio", label: "Cheio" },
@@ -267,42 +197,25 @@ export const LocacaoForm = ({
                             { value: "Reserva", label: "Reserva" }
                         ]}
                         onChange={setCombustivel}
-                    />
+                        error={erros.combustivel} />
                 </div>
 
                 <div className="col-12">
-                    <TextArea
-                        label="Observações sobre o veículo"
-                        name="observacoes"
-                        value={observacoes}
-                        onChange={setObservacoes}
-                        rows={3}
-                    />
+                    <TextArea label="Observações sobre o veículo"
+                        name="observacoes" value={observacoes}
+                        onChange={setObservacoes} rows={3} />
                 </div>
-
             </div>
 
             <div className="d-flex gap-2 mt-4">
+                <Button value="Cancelar" variant="secondary"
+                    outline fullWidth={false}
+                    disabled={salvando} onClick={onCancel} />
 
-                <Button
-                    value="Cancelar"
-                    variant="secondary"
-                    outline
-                    fullWidth={false}
-                    disabled={salvando}
-                    onClick={onCancel}
-                />
-
-                <Button
-                    value={salvando ? "Salvando..." : "Confirmar locação"}
-                    variant="success"
-                    fullWidth={false}
-                    disabled={salvando}
-                    onClick={salvar}
-                />
-
+                <Button value={salvando ? "Salvando..." : "Confirmar locação"}
+                    variant="success" fullWidth={false}
+                    disabled={salvando} onClick={salvar} />
             </div>
-
         </Card>
     );
 };

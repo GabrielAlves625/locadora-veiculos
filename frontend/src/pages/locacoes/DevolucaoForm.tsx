@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { Select } from "../../components/Select";
@@ -9,7 +8,6 @@ import { Alert } from "../../components/Alert";
 
 import type { Locacao } from "../../models/Locacao";
 import type { Vistoria } from "../../models/Vistoria";
-
 import { calcularDiarias } from "../../service/locacaoUtils";
 
 interface DevolucaoFormProps {
@@ -20,10 +18,7 @@ interface DevolucaoFormProps {
 }
 
 export const DevolucaoForm = ({
-    locacao,
-    onSave,
-    onCancel,
-    salvando
+    locacao, onSave, onCancel, salvando
 }: DevolucaoFormProps) => {
 
     const [data, setData] = useState("");
@@ -32,39 +27,30 @@ export const DevolucaoForm = ({
     const [observacoes, setObservacoes] = useState("");
     const [erro, setErro] = useState("");
 
-    const diariasPrevistas = calcularDiarias(
-        locacao.dataRetirada,
-        locacao.dataDevolucaoPrevista
+    const previstas = calcularDiarias(
+        locacao.dataRetirada, locacao.dataDevolucaoPrevista
     );
 
-    const valorDiaria = diariasPrevistas > 0
-        ? locacao.valorTotal / diariasPrevistas
-        : 0;
-
-    const diariasReais = calcularDiarias(
-        locacao.dataRetirada,
-        data
-    );
-
-    const valorTotal = diariasReais * valorDiaria;
+    const reais = calcularDiarias(locacao.dataRetirada, data);
+    const diaria = previstas > 0 ? locacao.valorTotal / previstas : 0;
+    const total = reais * diaria;
 
     const salvar = () => {
-
         setErro("");
 
-        if (!data || diariasReais <= 0) {
+        if (!data || reais <= 0) {
             setErro("Informe uma data de devolução válida.");
             return;
         }
 
-        if (
-            !km.trim() ||
-            !Number.isFinite(Number(km)) ||
-            Number(km) < locacao.kmRetirada
-        ) {
-            setErro(
-                "O km de devolução não pode ser menor que o km de retirada."
-            );
+        if (!km.trim() || !Number.isFinite(Number(km)) ||
+            Number(km) < locacao.kmRetirada) {
+            setErro("O km de devolução não pode ser menor que o km de retirada.");
+            return;
+        }
+
+        if (!combustivel) {
+            setErro("Selecione o nível de combustível.");
             return;
         }
 
@@ -80,36 +66,24 @@ export const DevolucaoForm = ({
 
     return (
         <Card title="Vistoria de devolução">
-
             <Alert type="danger" message={erro} />
 
             <div className="row g-3">
-
                 <div className="col-md-6">
-                    <Input
-                        label="Data de devolução"
-                        name="dataDevolucao"
-                        type="datetime-local"
-                        value={data}
-                        onChange={setData}
-                    />
+                    <Input label="Data de devolução"
+                        name="dataDevolucao" type="datetime-local"
+                        value={data} onChange={setData} />
                 </div>
 
                 <div className="col-md-6">
-                    <Input
-                        label="Quilometragem de devolução"
-                        name="kmDevolucao"
-                        type="number"
-                        value={km}
-                        onChange={setKm}
-                    />
+                    <Input label="Quilometragem de devolução"
+                        name="kmDevolucao" type="number"
+                        value={km} onChange={setKm} />
                 </div>
 
                 <div className="col-md-6">
-                    <Select
-                        label="Nível de combustível"
-                        name="combustivel"
-                        value={combustivel}
+                    <Select label="Nível de combustível"
+                        name="combustivel" value={combustivel}
                         options={[
                             { value: "Cheio", label: "Cheio" },
                             { value: "3/4", label: "3/4" },
@@ -117,54 +91,33 @@ export const DevolucaoForm = ({
                             { value: "1/4", label: "1/4" },
                             { value: "Reserva", label: "Reserva" }
                         ]}
-                        onChange={setCombustivel}
-                    />
+                        onChange={setCombustivel} />
                 </div>
 
                 <div className="col-12">
-                    <TextArea
-                        label="Observações"
-                        name="observacoes"
-                        value={observacoes}
-                        onChange={setObservacoes}
-                    />
+                    <TextArea label="Observações" name="observacoes"
+                        value={observacoes} onChange={setObservacoes} />
                 </div>
-
             </div>
 
             <div className="alert alert-info mt-3">
-
-                <p>Diárias utilizadas: {diariasReais}</p>
-
+                <p>Diárias utilizadas: {reais}</p>
                 <strong>
-                    Valor final: {valorTotal.toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL"
+                    Valor final: {total.toLocaleString("pt-BR", {
+                        style: "currency", currency: "BRL"
                     })}
                 </strong>
-
             </div>
 
             <div className="d-flex gap-2">
+                <Button value="Cancelar" variant="secondary"
+                    fullWidth={false} disabled={salvando}
+                    onClick={onCancel} />
 
-                <Button
-                    value="Cancelar"
-                    variant="secondary"
-                    fullWidth={false}
-                    disabled={salvando}
-                    onClick={onCancel}
-                />
-
-                <Button
-                    value={salvando ? "Salvando..." : "Confirmar devolução"}
-                    variant="success"
-                    fullWidth={false}
-                    disabled={salvando}
-                    onClick={salvar}
-                />
-
+                <Button value={salvando ? "Salvando..." : "Confirmar devolução"}
+                    variant="success" fullWidth={false}
+                    disabled={salvando} onClick={salvar} />
             </div>
-
         </Card>
     );
 };

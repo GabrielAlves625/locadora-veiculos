@@ -4,7 +4,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Card } from "../../components/Card";
 import { Button } from "../../components/Button";
 import { Alert } from "../../components/Alert";
-
 import { DevolucaoForm } from "./DevolucaoForm";
 import { PagamentoForm } from "./PagamentoForm";
 
@@ -23,11 +22,9 @@ import { contratoService } from "../../service/contratoService";
 import { vistoriaService } from "../../service/vistoriaService";
 import { pagamentoService } from "../../service/pagamentoService";
 import { notaFiscalService } from "../../service/notaFiscalService";
-
 import { calcularDiarias } from "../../service/locacaoUtils";
 
 export const LocacaoDetalhe = () => {
-
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -41,65 +38,40 @@ export const LocacaoDetalhe = () => {
 
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
-
     const [mostrarDevolucao, setMostrarDevolucao] = useState(false);
     const [mostrarPagamento, setMostrarPagamento] = useState(false);
-
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState("");
 
     const carregar = async () => {
-
         setCarregando(true);
         setErro("");
 
         try {
+            if (!id) throw new Error("Locação não identificada.");
 
-            if (!id) {
-                throw new Error("Locação não identificada.");
-            }
+            const l = await locacaoService.buscarPorId(id);
 
-            const dadosLocacao =
-                await locacaoService.buscarPorId(id);
+            const [c, v, contratos, vis, pag, notas] = await Promise.all([
+                clienteService.buscarPorId(l.clienteId),
+                veiculoService.buscarPorId(l.veiculoId),
+                contratoService.listar(),
+                vistoriaService.listar(),
+                pagamentoService.listar(),
+                notaFiscalService.listar()
+            ]);
 
-            const [c, v, contratos, vis, pag, notas] =
-                await Promise.all([
-                    clienteService.buscarPorId(dadosLocacao.clienteId),
-                    veiculoService.buscarPorId(dadosLocacao.veiculoId),
-                    contratoService.listar(),
-                    vistoriaService.listar(),
-                    pagamentoService.listar(),
-                    notaFiscalService.listar()
-                ]);
-
-            setLocacao(dadosLocacao);
+            setLocacao(l);
             setCliente(c);
             setVeiculo(v);
-
-            setContrato(
-                contratos.find(item => item.locacaoId === id)
-            );
-
-            setVistorias(
-                vis.filter(item => item.locacaoId === id)
-            );
-
-            setPagamentos(
-                pag.filter(item => item.locacaoId === id)
-            );
-
-            setNotaFiscal(
-                notas.find(item => item.locacaoId === id)
-            );
+            setContrato(contratos.find(c => c.locacaoId === id));
+            setVistorias(vis.filter(v => v.locacaoId === id));
+            setPagamentos(pag.filter(p => p.locacaoId === id));
+            setNotaFiscal(notas.find(n => n.locacaoId === id));
 
         } catch {
-
-            setErro(
-                "Não foi possível carregar os dados. Verifique o JSON Server."
-            );
-
+            setErro("Não foi possível carregar os dados. Verifique o JSON Server.");
         } finally {
-
             setCarregando(false);
         }
     };
@@ -109,10 +81,7 @@ export const LocacaoDetalhe = () => {
     }, [id]);
 
     const devolver = async (vistoria: Vistoria) => {
-
-        if (!id || !locacao || !veiculo?.id) {
-            return;
-        }
+        if (!id || !locacao || !veiculo?.id) return;
 
         setSalvando(true);
         setErro("");
@@ -122,51 +91,41 @@ export const LocacaoDetalhe = () => {
         let veiculoAtualizado = false;
 
         try {
+            const atual = await locacaoService.buscarPorId(id);
 
-            const locacaoAtual =
-                await locacaoService.buscarPorId(id);
-
-            if (locacaoAtual.status !== "ABERTA") {
+            if (atual.status !== "ABERTA") {
                 throw new Error("Esta locação não está aberta.");
             }
 
-            if (vistoria.km < locacaoAtual.kmRetirada) {
+            if (vistoria.km < atual.kmRetirada) {
                 throw new Error("Quilometragem de devolução inválida.");
             }
 
-            const diariasPrevistas = calcularDiarias(
-                locacaoAtual.dataRetirada,
-                locacaoAtual.dataDevolucaoPrevista
+            const previstas = calcularDiarias(
+                atual.dataRetirada, atual.dataDevolucaoPrevista
             );
 
-            const diariasReais = calcularDiarias(
-                locacaoAtual.dataRetirada,
-                vistoria.data
+            const reais = calcularDiarias(
+                atual.dataRetirada, vistoria.data
             );
 
-            if (diariasPrevistas <= 0 || diariasReais <= 0) {
+            if (previstas <= 0 || reais <= 0) {
                 throw new Error("Datas da locação inválidas.");
             }
 
-            const valorDiaria =
-                locacaoAtual.valorTotal / diariasPrevistas;
+            const valorFinal = (atual.valorTotal / previstas) * reais;
 
-            const valorFinal = diariasReais * valorDiaria;
-
-            const novaVistoria =
-                await vistoriaService.criar(vistoria);
-
-            vistoriaId = novaVistoria.id ?? "";
+            const nova = await vistoriaService.criar(vistoria);
+            vistoriaId = nova.id || "";
 
             await veiculoService.atualizar(veiculo.id, {
-                ...veiculo,
-                kmRodado: vistoria.km
+                ...veiculo, kmRodado: vistoria.km
             });
 
             veiculoAtualizado = true;
 
             await locacaoService.atualizar(id, {
-                ...locacaoAtual,
+                ...atual,
                 dataDevolucaoReal: vistoria.data,
                 kmDevolucao: vistoria.km,
                 valorTotal: valorFinal,
@@ -174,17 +133,14 @@ export const LocacaoDetalhe = () => {
             });
 
             setMostrarDevolucao(false);
-
             await carregar();
-
             setSucesso("Devolução registrada com sucesso!");
 
         } catch (error) {
-
-            let falhaNaReversao = false;
+            let mensagem = error instanceof Error
+                ? error.message : "Erro ao registrar devolução.";
 
             try {
-
                 if (veiculoAtualizado) {
                     await veiculoService.atualizar(veiculo.id, veiculo);
                 }
@@ -192,146 +148,95 @@ export const LocacaoDetalhe = () => {
                 if (vistoriaId) {
                     await vistoriaService.excluir(vistoriaId);
                 }
-
             } catch {
-                falhaNaReversao = true;
+                mensagem += " Verifique os registros no servidor.";
             }
 
-            const mensagem = error instanceof Error
-                ? error.message
-                : "Não foi possível registrar a devolução.";
-
-            setErro(
-                falhaNaReversao
-                    ? mensagem + " Verifique os registros no servidor."
-                    : mensagem
-            );
-
+            setErro(mensagem);
         } finally {
-
             setSalvando(false);
         }
     };
 
     const salvarPagamento = async (pagamento: Pagamento) => {
-
         setSalvando(true);
         setErro("");
         setSucesso("");
 
         try {
+            if (!pagamento.forma || !pagamento.status) {
+                throw new Error("Selecione a forma e o status do pagamento.");
+            }
 
-            await pagamentoService.criar(pagamento);
-
+            const novo = await pagamentoService.criar(pagamento);
+            setPagamentos(lista => [...lista, novo]);
             setMostrarPagamento(false);
-
-            await carregar();
-
             setSucesso("Pagamento registrado com sucesso!");
 
-        } catch {
-
-            setErro("Não foi possível registrar o pagamento.");
-
+        } catch (error) {
+            setErro(error instanceof Error
+                ? error.message : "Erro ao registrar pagamento.");
         } finally {
-
             setSalvando(false);
         }
     };
 
     const emitirNotaFiscal = async () => {
-
-        if (!id) {
-            return;
-        }
+        if (!id) return;
 
         setSalvando(true);
         setErro("");
         setSucesso("");
 
         try {
+            const atual = await locacaoService.buscarPorId(id);
 
-            const locacaoAtual =
-                await locacaoService.buscarPorId(id);
-
-            if (locacaoAtual.status !== "FINALIZADA") {
-                throw new Error(
-                    "A locação precisa estar finalizada."
-                );
+            if (atual.status !== "FINALIZADA") {
+                throw new Error("A locação precisa estar finalizada.");
             }
 
             const notas = await notaFiscalService.listar();
 
-            const notaExistente = notas.some(
-                nota => nota.locacaoId === id
-            );
-
-            if (notaExistente) {
-                throw new Error(
-                    "Esta locação já possui nota fiscal."
-                );
+            if (notas.some(n => n.locacaoId === id)) {
+                throw new Error("Esta locação já possui nota fiscal.");
             }
 
             const hoje = new Date();
+            const ano = hoje.getFullYear();
+            const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+            const dia = String(hoje.getDate()).padStart(2, "0");
 
-            const dataEmissao =
-                `${hoje.getFullYear()}-${String(
-                    hoje.getMonth() + 1
-                ).padStart(2, "0")}-${String(
-                    hoje.getDate()
-                ).padStart(2, "0")}`;
-
-            await notaFiscalService.criar({
+            const nota = await notaFiscalService.criar({
                 numero: `NF-${id}`,
                 serie: "1",
-                dataEmissao,
-                valor: locacaoAtual.valorTotal,
+                dataEmissao: `${ano}-${mes}-${dia}`,
+                valor: atual.valorTotal,
                 locacaoId: id
             });
 
-            await carregar();
-
+            setNotaFiscal(nota);
             setSucesso("Nota fiscal emitida com sucesso!");
 
         } catch (error) {
-
-            setErro(
-                error instanceof Error
-                    ? error.message
-                    : "Não foi possível emitir a nota fiscal."
-            );
-
+            setErro(error instanceof Error
+                ? error.message : "Erro ao emitir nota fiscal.");
         } finally {
-
             setSalvando(false);
         }
     };
 
     const moeda = (valor: number) =>
-        valor.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL"
-        });
+        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
     const data = (valor?: string) =>
         valor ? new Date(valor).toLocaleString("pt-BR") : "-";
 
     return (
-
         <div className="container py-3">
-
-            <div className="d-flex justify-content-between align-items-center mb-4">
-
+            <div className="d-flex justify-content-between mb-4">
                 <h2>Detalhes da locação</h2>
-
-                <Button
-                    value="Voltar"
-                    variant="secondary"
-                    fullWidth={false}
-                    disabled={salvando}
-                    onClick={() => navigate("/locacoes")}
-                />
-
+                <Button value="Voltar" variant="secondary" fullWidth={false}
+                    disabled={salvando} onClick={() => navigate("/locacoes")} />
             </div>
 
             <Alert type="danger" message={erro} />
@@ -340,245 +245,135 @@ export const LocacaoDetalhe = () => {
             {carregando && <p>Carregando informações...</p>}
 
             {erro && !salvando && (
-                <Button
-                    value="Tentar novamente"
-                    variant="secondary"
-                    fullWidth={false}
-                    onClick={() => void carregar()}
-                />
+                <Button value="Tentar novamente" variant="secondary"
+                    fullWidth={false} onClick={() => void carregar()} />
             )}
 
             {!carregando && locacao && (
-
                 <>
-
                     <Card title="Informações da locação">
-
                         <p><strong>Status:</strong> {locacao.status}</p>
-
-                        <p>
-                            <strong>Retirada:</strong>{" "}
-                            {data(locacao.dataRetirada)}
-                        </p>
-
-                        <p>
-                            <strong>Devolução prevista:</strong>{" "}
-                            {data(locacao.dataDevolucaoPrevista)}
-                        </p>
-
-                        <p>
-                            <strong>Devolução real:</strong>{" "}
-                            {data(locacao.dataDevolucaoReal)}
-                        </p>
-
-                        <p>
-                            <strong>Valor total:</strong>{" "}
-                            {moeda(locacao.valorTotal)}
-                        </p>
+                        <p><strong>Retirada:</strong> {data(locacao.dataRetirada)}</p>
+                        <p><strong>Devolução prevista:</strong> {data(locacao.dataDevolucaoPrevista)}</p>
+                        <p><strong>Devolução real:</strong> {data(locacao.dataDevolucaoReal)}</p>
+                        <p><strong>Valor total:</strong> {moeda(locacao.valorTotal)}</p>
 
                         {locacao.status === "ABERTA" && !mostrarDevolucao && (
-
-                            <Button
-                                value="Registrar devolução"
-                                variant="success"
-                                fullWidth={false}
-                                disabled={!!erro || salvando}
+                            <Button value="Registrar devolução" variant="success"
+                                fullWidth={false} disabled={salvando || !!erro}
                                 onClick={() => {
                                     setSucesso("");
                                     setMostrarDevolucao(true);
-                                }}
-                            />
-
+                                }} />
                         )}
-
                     </Card>
 
                     {mostrarDevolucao && locacao.status === "ABERTA" && (
-
-                        <DevolucaoForm
-                            locacao={locacao}
-                            salvando={salvando}
-                            onSave={devolver}
-                            onCancel={() => {
+                        <DevolucaoForm locacao={locacao} salvando={salvando}
+                            onSave={devolver} onCancel={() => {
                                 setMostrarDevolucao(false);
                                 setErro("");
-                            }}
-                        />
-
+                            }} />
                     )}
 
                     <div className="row">
-
                         <div className="col-md-6">
-
                             <Card title="Cliente">
-
                                 <p><strong>Nome:</strong> {cliente?.nome}</p>
                                 <p><strong>CPF:</strong> {cliente?.cpf}</p>
                                 <p><strong>CNH:</strong> {cliente?.cnh}</p>
                                 <p><strong>Telefone:</strong> {cliente?.telefone}</p>
-
                             </Card>
-
                         </div>
 
                         <div className="col-md-6">
-
                             <Card title="Veículo">
-
                                 <p><strong>Placa:</strong> {veiculo?.placa}</p>
                                 <p><strong>Chassi:</strong> {veiculo?.chassi}</p>
                                 <p><strong>Cor:</strong> {veiculo?.cor}</p>
                                 <p><strong>Quilometragem:</strong> {veiculo?.kmRodado} km</p>
-
                             </Card>
-
                         </div>
-
                     </div>
 
                     <Card title="Contrato">
-
                         {contrato ? (
-
                             <>
                                 <p><strong>Número:</strong> {contrato.numero}</p>
                                 <p><strong>Emissão:</strong> {contrato.dataEmissao}</p>
                                 <p><strong>Termos:</strong> {contrato.termos}</p>
                             </>
-
-                        ) : (
-
-                            <p>Nenhum contrato encontrado.</p>
-
-                        )}
-
+                        ) : <p>Nenhum contrato encontrado.</p>}
                     </Card>
 
                     <Card title="Vistorias">
+                        {!vistorias.length && <p>Nenhuma vistoria registrada.</p>}
 
-                        {vistorias.length === 0 && (
-                            <p>Nenhuma vistoria registrada.</p>
-                        )}
-
-                        {vistorias.map(vistoria => (
-
-                            <div
-                                key={vistoria.id}
-                                className="border rounded p-3 mb-3"
-                            >
-
-                                <h5>{vistoria.tipo}</h5>
-
-                                <p><strong>Data:</strong> {data(vistoria.data)}</p>
-                                <p><strong>Quilometragem:</strong> {vistoria.km} km</p>
-                                <p><strong>Combustível:</strong> {vistoria.nivelCombustivel}</p>
-                                <p><strong>Observações:</strong> {vistoria.observacoes || "-"}</p>
-
+                        {vistorias.map(v => (
+                            <div key={v.id} className="border rounded p-3 mb-3">
+                                <h5>{v.tipo}</h5>
+                                <p><strong>Data:</strong> {data(v.data)}</p>
+                                <p><strong>Quilometragem:</strong> {v.km} km</p>
+                                <p><strong>Combustível:</strong> {v.nivelCombustivel}</p>
+                                <p><strong>Observações:</strong> {v.observacoes || "-"}</p>
                             </div>
-
                         ))}
-
                     </Card>
 
                     <Card title="Pagamentos">
+                        {!pagamentos.length && <p>Nenhum pagamento registrado.</p>}
 
-                        {pagamentos.length === 0 && (
-                            <p>Nenhum pagamento registrado.</p>
-                        )}
-
-                        {pagamentos.map(pagamento => (
-
-                            <div
-                                key={pagamento.id}
-                                className="border rounded p-3 mb-3"
-                            >
-
-                                <p><strong>Data:</strong> {data(pagamento.data)}</p>
-                                <p><strong>Valor:</strong> {moeda(pagamento.valor)}</p>
-                                <p><strong>Forma:</strong> {pagamento.forma}</p>
-                                <p><strong>Status:</strong> {pagamento.status}</p>
-
+                        {pagamentos.map(p => (
+                            <div key={p.id} className="border rounded p-3 mb-3">
+                                <p><strong>Data:</strong> {data(p.data)}</p>
+                                <p><strong>Valor:</strong> {moeda(p.valor)}</p>
+                                <p><strong>Forma:</strong> {p.forma}</p>
+                                <p><strong>Status:</strong> {p.status}</p>
                             </div>
-
                         ))}
 
                         {!mostrarPagamento && (
-
-                            <Button
-                                value="+ Registrar pagamento"
-                                variant="success"
-                                fullWidth={false}
-                                disabled={salvando || !!erro}
+                            <Button value="+ Registrar pagamento" variant="success"
+                                fullWidth={false} disabled={salvando || !!erro}
                                 onClick={() => {
                                     setSucesso("");
                                     setMostrarPagamento(true);
-                                }}
-                            />
-
+                                }} />
                         )}
-
                     </Card>
 
                     {mostrarPagamento && id && (
-
-                        <PagamentoForm
-                            locacaoId={id}
-                            salvando={salvando}
-                            onSave={salvarPagamento}
-                            onCancel={() => {
+                        <PagamentoForm locacaoId={id} salvando={salvando}
+                            onSave={salvarPagamento} onCancel={() => {
                                 setMostrarPagamento(false);
                                 setErro("");
-                            }}
-                        />
-
+                            }} />
                     )}
 
                     <Card title="Nota fiscal">
-
                         {notaFiscal ? (
-
                             <>
                                 <p><strong>Número:</strong> {notaFiscal.numero}</p>
                                 <p><strong>Série:</strong> {notaFiscal.serie}</p>
                                 <p><strong>Emissão:</strong> {notaFiscal.dataEmissao}</p>
                                 <p><strong>Valor:</strong> {moeda(notaFiscal.valor)}</p>
                             </>
-
                         ) : (
-
                             <>
-
                                 <p>Nota fiscal ainda não emitida.</p>
 
                                 {locacao.status === "FINALIZADA" ? (
-
-                                    <Button
-                                        value="Emitir nota fiscal"
-                                        variant="primary"
-                                        fullWidth={false}
-                                        disabled={salvando || !!erro}
-                                        onClick={emitirNotaFiscal}
-                                    />
-
+                                    <Button value="Emitir nota fiscal" variant="primary"
+                                        fullWidth={false} disabled={salvando || !!erro}
+                                        onClick={emitirNotaFiscal} />
                                 ) : (
-
-                                    <p className="text-muted">
-                                        Finalize a locação para emitir a nota fiscal.
-                                    </p>
-
+                                    <p>Finalize a locação para emitir a nota fiscal.</p>
                                 )}
-
                             </>
-
                         )}
-
                     </Card>
-
                 </>
-
             )}
-
         </div>
     );
 };
