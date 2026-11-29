@@ -6,6 +6,7 @@ import { Button } from "../../components/Button";
 import { Alert } from "../../components/Alert";
 
 import { DevolucaoForm } from "./DevolucaoForm";
+import { PagamentoForm } from "./PagamentoForm";
 
 import type { Locacao } from "../../models/Locacao";
 import type { Cliente } from "../../models/Cliente";
@@ -40,7 +41,9 @@ export const LocacaoDetalhe = () => {
 
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
+
     const [mostrarDevolucao, setMostrarDevolucao] = useState(false);
+    const [mostrarPagamento, setMostrarPagamento] = useState(false);
 
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState("");
@@ -202,6 +205,100 @@ export const LocacaoDetalhe = () => {
                 falhaNaReversao
                     ? mensagem + " Verifique os registros no servidor."
                     : mensagem
+            );
+
+        } finally {
+
+            setSalvando(false);
+        }
+    };
+
+    const salvarPagamento = async (pagamento: Pagamento) => {
+
+        setSalvando(true);
+        setErro("");
+        setSucesso("");
+
+        try {
+
+            await pagamentoService.criar(pagamento);
+
+            setMostrarPagamento(false);
+
+            await carregar();
+
+            setSucesso("Pagamento registrado com sucesso!");
+
+        } catch {
+
+            setErro("Não foi possível registrar o pagamento.");
+
+        } finally {
+
+            setSalvando(false);
+        }
+    };
+
+    const emitirNotaFiscal = async () => {
+
+        if (!id) {
+            return;
+        }
+
+        setSalvando(true);
+        setErro("");
+        setSucesso("");
+
+        try {
+
+            const locacaoAtual =
+                await locacaoService.buscarPorId(id);
+
+            if (locacaoAtual.status !== "FINALIZADA") {
+                throw new Error(
+                    "A locação precisa estar finalizada."
+                );
+            }
+
+            const notas = await notaFiscalService.listar();
+
+            const notaExistente = notas.some(
+                nota => nota.locacaoId === id
+            );
+
+            if (notaExistente) {
+                throw new Error(
+                    "Esta locação já possui nota fiscal."
+                );
+            }
+
+            const hoje = new Date();
+
+            const dataEmissao =
+                `${hoje.getFullYear()}-${String(
+                    hoje.getMonth() + 1
+                ).padStart(2, "0")}-${String(
+                    hoje.getDate()
+                ).padStart(2, "0")}`;
+
+            await notaFiscalService.criar({
+                numero: `NF-${id}`,
+                serie: "1",
+                dataEmissao,
+                valor: locacaoAtual.valorTotal,
+                locacaoId: id
+            });
+
+            await carregar();
+
+            setSucesso("Nota fiscal emitida com sucesso!");
+
+        } catch (error) {
+
+            setErro(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível emitir a nota fiscal."
             );
 
         } finally {
@@ -406,7 +503,36 @@ export const LocacaoDetalhe = () => {
 
                         ))}
 
+                        {!mostrarPagamento && (
+
+                            <Button
+                                value="+ Registrar pagamento"
+                                variant="success"
+                                fullWidth={false}
+                                disabled={salvando || !!erro}
+                                onClick={() => {
+                                    setSucesso("");
+                                    setMostrarPagamento(true);
+                                }}
+                            />
+
+                        )}
+
                     </Card>
+
+                    {mostrarPagamento && id && (
+
+                        <PagamentoForm
+                            locacaoId={id}
+                            salvando={salvando}
+                            onSave={salvarPagamento}
+                            onCancel={() => {
+                                setMostrarPagamento(false);
+                                setErro("");
+                            }}
+                        />
+
+                    )}
 
                     <Card title="Nota fiscal">
 
@@ -421,7 +547,29 @@ export const LocacaoDetalhe = () => {
 
                         ) : (
 
-                            <p>Nota fiscal ainda não emitida.</p>
+                            <>
+
+                                <p>Nota fiscal ainda não emitida.</p>
+
+                                {locacao.status === "FINALIZADA" ? (
+
+                                    <Button
+                                        value="Emitir nota fiscal"
+                                        variant="primary"
+                                        fullWidth={false}
+                                        disabled={salvando || !!erro}
+                                        onClick={emitirNotaFiscal}
+                                    />
+
+                                ) : (
+
+                                    <p className="text-muted">
+                                        Finalize a locação para emitir a nota fiscal.
+                                    </p>
+
+                                )}
+
+                            </>
 
                         )}
 
