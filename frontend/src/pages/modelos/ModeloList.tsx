@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Crud } from "../../components/Crud";
 import { Alert } from "../../components/Alert";
@@ -34,6 +35,23 @@ export const ModeloList = () => {
     useEffect(() => {
         void carregar();
     }, []);
+
+    const validar = (modelo: Modelo, registros: Modelo[]) => {
+
+        const duplicado = registros.some(m =>
+            m.id !== modelo.id &&
+            m.nome.trim().toLowerCase() === modelo.nome.trim().toLowerCase() &&
+            m.ano === modelo.ano &&
+            m.marcaId === modelo.marcaId &&
+            m.categoriaId === modelo.categoriaId
+        );
+
+        if (duplicado) {
+            return "Este modelo já está cadastrado.";
+        }
+
+        return "";
+    };
 
     const verificarExclusao = async (modelo: Modelo) => {
         const veiculos = await veiculoService.listar();
@@ -85,7 +103,9 @@ export const ModeloList = () => {
                     salvando={salvando}
                 />
             )}
+            validar={validar}
             verificarExclusao={verificarExclusao}
         />
     );
 };
+

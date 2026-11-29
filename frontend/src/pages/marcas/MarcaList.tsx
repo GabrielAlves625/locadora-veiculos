@@ -6,6 +6,25 @@ import { MarcaForm } from "./MarcaForm";
 
 export const MarcaList = () => {
 
+    const validar = (marca: Marca, registros: Marca[]) => {
+        const nome = marca.nome.trim()
+            .replace(/\s+/g, " ")
+            .toLowerCase();
+
+        const duplicada = registros.some(registro =>
+            registro.id !== marca.id &&
+            registro.nome.trim()
+                .replace(/\s+/g, " ")
+                .toLowerCase() === nome
+        );
+
+        if (duplicada) {
+            return "Esta marca já está cadastrada.";
+        }
+
+        return "";
+    };
+
     const verificarExclusao = async (marca: Marca) => {
         const modelos = await modeloService.listar();
 
@@ -33,6 +52,7 @@ export const MarcaList = () => {
                     salvando={salvando}
                 />
             )}
+            validar={validar}
             verificarExclusao={verificarExclusao}
         />
     );

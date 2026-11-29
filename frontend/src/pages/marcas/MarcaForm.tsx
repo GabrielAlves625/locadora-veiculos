@@ -22,13 +22,20 @@ export const MarcaForm = ({
     const [erro, setErro] = useState("");
 
     const salvar = () => {
-        if (!dados.nome.trim()) {
+        const nome = dados.nome.trim().replace(/\s+/g, " ");
+
+        if (!nome) {
             setErro("Informe o nome da marca.");
             return;
         }
 
+    if (!/^[\p{L} ]+$/u.test(nome)) {
+    setErro("O nome da marca deve conter apenas letras e espaços.");
+    return;
+    }
+
         setErro("");
-        onSave({ ...dados, nome: dados.nome.trim() });
+        onSave({ ...dados, nome });
     };
 
     return (
@@ -40,9 +47,10 @@ export const MarcaForm = ({
                 type="text"
                 placeholder="Ex.: Volkswagen"
                 value={dados.nome}
-                onChange={(value) =>
-                    setDados({ ...dados, nome: value })
-                }
+                onChange={(value) => {
+                    setDados({ ...dados, nome: value });
+                    setErro("");
+                }}
                 error={erro}
             />
 

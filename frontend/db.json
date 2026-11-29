@@ -1,3 +1,4 @@
+
 {
   "marcas": [
     {
@@ -13,8 +14,12 @@
       "nome": "Toyota"
     },
     {
-      "nome": "Hyundai",
-      "id": "cd08"
+      "id": "4",
+      "nome": "Chevrolet"
+    },
+    {
+      "id": "5",
+      "nome": "Hyundai"
     }
   ],
   "categorias": [
@@ -32,13 +37,18 @@
       "id": "3",
       "nome": "SUV",
       "valorLocacao": 250
+    },
+    {
+      "id": "4",
+      "nome": "Executivo",
+      "valorLocacao": 300
     }
   ],
   "modelos": [
     {
       "id": "1",
       "nome": "Gol",
-      "ano": 2024,
+      "ano": 2023,
       "marcaId": "1",
       "categoriaId": "1"
     },
@@ -55,6 +65,27 @@
       "ano": 2024,
       "marcaId": "3",
       "categoriaId": "3"
+    },
+    {
+      "id": "4",
+      "nome": "Onix",
+      "ano": 2025,
+      "marcaId": "4",
+      "categoriaId": "1"
+    },
+    {
+      "id": "5",
+      "nome": "HB20",
+      "ano": 2025,
+      "marcaId": "5",
+      "categoriaId": "2"
+    },
+    {
+      "id": "6",
+      "nome": "Corolla",
+      "ano": 2025,
+      "marcaId": "3",
+      "categoriaId": "4"
     }
   ],
   "veiculos": [
@@ -62,9 +93,9 @@
       "id": "1",
       "chassi": "9BWZZZ377VT004251",
       "placa": "ABC1D23",
-      "anoFabricacao": 2024,
+      "anoFabricacao": 2023,
       "cor": "Prata",
-      "kmRodado": 15000,
+      "kmRodado": 15200,
       "modeloId": "1",
       "imagem": ""
     },
@@ -87,16 +118,54 @@
       "kmRodado": 12000,
       "modeloId": "3",
       "imagem": ""
+    },
+    {
+      "id": "4",
+      "chassi": "9BG12345678900004",
+      "placa": "JKL4G56",
+      "anoFabricacao": 2025,
+      "cor": "Vermelho",
+      "kmRodado": 5000,
+      "modeloId": "4",
+      "imagem": ""
+    },
+    {
+      "id": "5",
+      "chassi": "9BH12345678900005",
+      "placa": "MNO5H67",
+      "anoFabricacao": 2025,
+      "cor": "Cinza",
+      "kmRodado": 6500,
+      "modeloId": "5",
+      "imagem": ""
+    },
+    {
+      "id": "6",
+      "chassi": "9BR12345678900006",
+      "placa": "PQR6J78",
+      "anoFabricacao": 2025,
+      "cor": "Branco",
+      "kmRodado": 3500,
+      "modeloId": "6",
+      "imagem": ""
     }
   ],
   "manutencoes": [
     {
-      "data": "1500-05-12",
-      "descricao": "ooo",
-      "valor": 10,
+      "id": "1",
+      "data": "2026-11-20",
+      "descricao": "Troca de óleo e filtros",
+      "valor": 350,
       "veiculoId": "1",
-      "status": "CONCLUIDA",
-      "id": "0ced"
+      "status": "CONCLUIDA"
+    },
+    {
+      "id": "2",
+      "data": "2026-11-28",
+      "descricao": "Revisão do sistema de freios",
+      "valor": 650,
+      "veiculoId": "2",
+      "status": "EM_ANDAMENTO"
     }
   ],
   "clientes": [
@@ -129,6 +198,26 @@
       "telefone": "(62) 90000-0003",
       "email": "pedro@example.com",
       "endereco": "Rua Exemplo, 300"
+    },
+    {
+      "id": "4",
+      "nome": "Ana Souza",
+      "cpf": "00000000004",
+      "cnh": "00000000004",
+      "validadeCnh": "2025-10-15",
+      "telefone": "(62) 90000-0004",
+      "email": "ana@example.com",
+      "endereco": "Rua Exemplo, 400"
+    },
+    {
+      "id": "5",
+      "nome": "Carlos Ferreira",
+      "cpf": "00000000005",
+      "cnh": "00000000005",
+      "validadeCnh": "2031-06-20",
+      "telefone": "(62) 90000-0005",
+      "email": "carlos@example.com",
+      "endereco": "Rua Exemplo, 500"
     }
   ],
   "locacoes": [
@@ -137,10 +226,32 @@
       "dataRetirada": "2026-11-29T11:05",
       "dataDevolucaoPrevista": "2026-12-02T11:00",
       "kmRetirada": 15000,
-      "valorTotal": 360,
-      "status": "ABERTA",
+      "valorTotal": 120,
+      "status": "FINALIZADA",
       "clienteId": "1",
-      "veiculoId": "1"
+      "veiculoId": "1",
+      "dataDevolucaoReal": "2026-11-29T11:55",
+      "kmDevolucao": 15200
+    },
+    {
+      "id": "1002",
+      "dataRetirada": "2026-11-29T09:00",
+      "dataDevolucaoPrevista": "2026-12-01T09:00",
+      "kmRetirada": 12000,
+      "valorTotal": 500,
+      "status": "ABERTA",
+      "clienteId": "2",
+      "veiculoId": "3"
+    },
+    {
+      "id": "1003",
+      "dataRetirada": "2026-11-28T10:00",
+      "dataDevolucaoPrevista": "2026-11-30T10:00",
+      "kmRetirada": 5000,
+      "valorTotal": 240,
+      "status": "ABERTA",
+      "clienteId": "3",
+      "veiculoId": "4"
     }
   ],
   "contratos": [
@@ -150,6 +261,20 @@
       "dataEmissao": "2026-11-29",
       "termos": "O cliente compromete-se a conservar o veículo e devolvê-lo na data prevista, responsabilizando-se pelos valores referentes à locação.",
       "locacaoId": "5488"
+    },
+    {
+      "id": "2",
+      "numero": "CTR-1002",
+      "dataEmissao": "2026-11-29",
+      "termos": "O cliente deve conservar e devolver o veículo na data prevista.",
+      "locacaoId": "1002"
+    },
+    {
+      "id": "3",
+      "numero": "CTR-1003",
+      "dataEmissao": "2026-11-28",
+      "termos": "O cliente deve conservar e devolver o veículo na data prevista.",
+      "locacaoId": "1003"
     }
   ],
   "vistorias": [
@@ -159,10 +284,71 @@
       "data": "2026-11-29T11:05",
       "km": 15000,
       "nivelCombustivel": "Cheio",
-      "observacoes": "Veículo sem avarias",
+      "observacoes": "Veículo sem avarias.",
       "locacaoId": "5488"
+    },
+    {
+      "id": "a7d1",
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-29T11:55",
+      "km": 15200,
+      "nivelCombustivel": "1/2",
+      "observacoes": "Veículo devolvido em boas condições.",
+      "locacaoId": "5488"
+    },
+    {
+      "id": "3",
+      "tipo": "RETIRADA",
+      "data": "2026-11-29T09:00",
+      "km": 12000,
+      "nivelCombustivel": "Cheio",
+      "observacoes": "Veículo em boas condições.",
+      "locacaoId": "1002"
+    },
+    {
+      "id": "4",
+      "tipo": "RETIRADA",
+      "data": "2026-11-28T10:00",
+      "km": 5000,
+      "nivelCombustivel": "3/4",
+      "observacoes": "Veículo limpo e sem avarias.",
+      "locacaoId": "1003"
     }
   ],
-  "pagamentos": [],
-  "notasFiscais": []
+  "pagamentos": [
+    {
+      "id": "3f44",
+      "data": "2026-11-29T12:00",
+      "valor": 50,
+      "forma": "PIX",
+      "status": "PAGO",
+      "locacaoId": "5488"
+    },
+    {
+      "id": "5759",
+      "data": "2026-11-29T12:05",
+      "valor": 70,
+      "forma": "DINHEIRO",
+      "status": "PAGO",
+      "locacaoId": "5488"
+    },
+    {
+      "id": "3",
+      "data": "2026-11-29T09:00",
+      "valor": 250,
+      "forma": "CREDITO",
+      "status": "PAGO",
+      "locacaoId": "1002"
+    }
+  ],
+  "notasFiscais": [
+    {
+      "id": "9d8e",
+      "numero": "NF-5488",
+      "serie": "1",
+      "dataEmissao": "2026-11-29",
+      "valor": 120,
+      "locacaoId": "5488"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "../Button";
 import { Card } from "../Card";
@@ -20,8 +20,9 @@ interface CrudProps<T extends { id?: string }> {
         cancelar: () => void,
         salvando: boolean
     ) => ReactNode;
-    validar?: (item: T, registros: T[]) => string;
+    validar?: (item: T, registros: T[]) => string | Promise<string>;
     verificarExclusao?: (item: T) => Promise<string>;
+    filtrar?: (item: T) => boolean;
 }
 
 export function Crud<T extends { id?: string }>({
@@ -30,7 +31,8 @@ export function Crud<T extends { id?: string }>({
     columns,
     formulario,
     validar,
-    verificarExclusao
+    verificarExclusao,
+    filtrar
 }: CrudProps<T>) {
 
     const [registros, setRegistros] = useState<T[]>([]);
@@ -42,35 +44,41 @@ export function Crud<T extends { id?: string }>({
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState("");
 
-    const carregar = async () => {
+    const limparAlertas = () => {
+        setErro("");
+        setSucesso("");
+    };
+
+    const carregar = useCallback(async () => {
         setCarregando(true);
 
         try {
             setRegistros(await service.listar());
+            setErro("");
         } catch {
             setErro("Não foi possível carregar os dados. Verifique o servidor.");
         } finally {
             setCarregando(false);
         }
-    };
+    }, [service]);
 
     useEffect(() => {
         void carregar();
-    }, [service]);
+    }, [carregar]);
 
     const cancelar = () => {
         setMostrarForm(false);
         setEdicao(null);
+        limparAlertas();
     };
 
     const salvar = async (item: T) => {
-        setErro("");
-        setSucesso("");
+        limparAlertas();
         setSalvando(true);
 
         try {
             const atuais = await service.listar();
-            const mensagem = validar?.(item, atuais);
+            const mensagem = await validar?.(item, atuais);
 
             if (mensagem) {
                 setErro(mensagem);
@@ -83,8 +91,8 @@ export function Crud<T extends { id?: string }>({
                 await service.criar(item);
             }
 
-            setSucesso("Registro salvo com sucesso!");
             cancelar();
+            setSucesso("Registro salvo com sucesso!");
             await carregar();
 
         } catch {
@@ -97,8 +105,7 @@ export function Crud<T extends { id?: string }>({
     const excluir = async () => {
         if (!exclusao?.id || salvando) return;
 
-        setErro("");
-        setSucesso("");
+        limparAlertas();
         setSalvando(true);
 
         try {
@@ -121,6 +128,10 @@ export function Crud<T extends { id?: string }>({
         }
     };
 
+    const visiveis = filtrar
+        ? registros.filter(filtrar)
+        : registros;
+
     return (
         <div className="container py-3">
 
@@ -133,10 +144,9 @@ export function Crud<T extends { id?: string }>({
                     fullWidth={false}
                     disabled={mostrarForm || carregando || salvando}
                     onClick={() => {
+                        limparAlertas();
                         setEdicao(null);
                         setMostrarForm(true);
-                        setErro("");
-                        setSucesso("");
                     }}
                 />
             </div>
@@ -144,29 +154,33 @@ export function Crud<T extends { id?: string }>({
             <Alert type="danger" message={erro} />
             <Alert type="success" message={sucesso} />
 
-            {mostrarForm &&
-                formulario(edicao, salvar, cancelar, salvando)
-            }
+            {mostrarForm && (
+                <div onChange={limparAlertas}>
+                    {formulario(edicao, salvar, cancelar, salvando)}
+                </div>
+            )}
 
-            <Card title={`${titulo} cadastrados`}>
+            <Card title="Registros cadastrados">
                 {carregando ? (
                     <p>Carregando...</p>
                 ) : (
                     <Table<T>
-                        data={registros}
+                        data={visiveis}
                         columns={columns}
                         onEdit={mostrarForm || salvando ? undefined : item => {
+                            limparAlertas();
                             setEdicao(item);
                             setMostrarForm(true);
-                            setErro("");
-                            setSucesso("");
                         }}
-                        onDelete={mostrarForm || salvando ? undefined : setExclusao}
+                        onDelete={mostrarForm || salvando ? undefined : item => {
+                            limparAlertas();
+                            setExclusao(item);
+                        }}
                     />
                 )}
 
                 <small className="text-secondary">
-                    Total: {registros.length} registros
+                    Total: {visiveis.length} registros
                 </small>
             </Card>
 

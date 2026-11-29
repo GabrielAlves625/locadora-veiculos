@@ -6,6 +6,25 @@ import { CategoriaForm } from "./CategoriaForm";
 
 export const CategoriaList = () => {
 
+    const validar = (categoria: Categoria, registros: Categoria[]) => {
+        const nome = categoria.nome.trim()
+            .replace(/\s+/g, " ")
+            .toLowerCase();
+
+        const duplicada = registros.some(registro =>
+            registro.id !== categoria.id &&
+            registro.nome.trim()
+                .replace(/\s+/g, " ")
+                .toLowerCase() === nome
+        );
+
+        if (duplicada) {
+            return "Esta categoria já está cadastrada.";
+        }
+
+        return "";
+    };
+
     const verificarExclusao = async (categoria: Categoria) => {
         const modelos = await modeloService.listar();
 
@@ -40,6 +59,7 @@ export const CategoriaList = () => {
                     salvando={salvando}
                 />
             )}
+            validar={validar}
             verificarExclusao={verificarExclusao}
         />
     );

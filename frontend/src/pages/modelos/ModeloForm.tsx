@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
@@ -31,9 +32,12 @@ export const ModeloForm = ({
 
         if (!dados.nome.trim()) {
             novosErros.nome = "Informe o nome do modelo.";
+        } else if (!/[a-zA-ZÀ-ÿ]/.test(dados.nome)) {
+            novosErros.nome = "O nome deve possuir pelo menos uma letra.";
         }
 
-        if (!Number.isInteger(dados.ano) || dados.ano < 1900 ||
+        if (!Number.isInteger(dados.ano) ||
+            dados.ano < 1900 ||
             dados.ano > new Date().getFullYear() + 1) {
             novosErros.ano = "Informe um ano válido.";
         }
@@ -65,9 +69,10 @@ export const ModeloForm = ({
                         type="text"
                         value={dados.nome}
                         placeholder="Ex.: Gol"
-                        onChange={value =>
-                            setDados({ ...dados, nome: value })
-                        }
+                        onChange={value => {
+                            setDados({ ...dados, nome: value });
+                            setErros({ ...erros, nome: "" });
+                        }}
                         error={erros.nome}
                     />
                 </div>
@@ -77,10 +82,14 @@ export const ModeloForm = ({
                         label="Ano"
                         name="ano"
                         type="number"
-                        value={String(dados.ano)}
-                        onChange={value =>
-                            setDados({ ...dados, ano: Number(value) })
-                        }
+                        value={Number.isNaN(dados.ano) ? "" : String(dados.ano)}
+                        onChange={value => {
+                            setDados({
+                                ...dados,
+                                ano: value === "" ? NaN : Number(value)
+                            });
+                            setErros({ ...erros, ano: "" });
+                        }}
                         error={erros.ano}
                     />
                 </div>
@@ -94,9 +103,10 @@ export const ModeloForm = ({
                             value: m.id || "",
                             label: m.nome
                         }))}
-                        onChange={value =>
-                            setDados({ ...dados, marcaId: value })
-                        }
+                        onChange={value => {
+                            setDados({ ...dados, marcaId: value });
+                            setErros({ ...erros, marcaId: "" });
+                        }}
                         error={erros.marcaId}
                     />
                 </div>
@@ -110,9 +120,10 @@ export const ModeloForm = ({
                             value: c.id || "",
                             label: c.nome
                         }))}
-                        onChange={value =>
-                            setDados({ ...dados, categoriaId: value })
-                        }
+                        onChange={value => {
+                            setDados({ ...dados, categoriaId: value });
+                            setErros({ ...erros, categoriaId: "" });
+                        }}
                         error={erros.categoriaId}
                     />
                 </div>

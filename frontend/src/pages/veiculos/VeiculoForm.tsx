@@ -1,9 +1,9 @@
+
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Select } from "../../components/Select";
 import { Card } from "../../components/Card";
-import { Alert } from "../../components/Alert";
 import { veiculoInicial, type Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
 
@@ -23,44 +23,59 @@ export const VeiculoForm = ({
         veiculo || veiculoInicial
     );
 
-    const [erro, setErro] = useState("");
+    const [erros, setErros] = useState<Record<string, string>>({});
 
     const salvar = () => {
+        const novosErros: Record<string, string> = {};
+
         const placa = dados.placa.replace(/[\s-]/g, "").toUpperCase();
         const chassi = dados.chassi.trim().toUpperCase();
+        const cor = dados.cor.trim();
 
-        if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placa)) {
-            setErro("Informe uma placa válida.");
-            return;
-        }
+     if (!/^[A-Z0-9]{7}$/.test(placa) ||
+        !/[A-Z]/.test(placa) ||
+             !/[0-9]/.test(placa)) {
+              novosErros.placa = "A placa deve possuir 7 caracteres, com pelo menos uma letra e um número.";
+       }
 
         if (chassi.length !== 17) {
-            setErro("O chassi deve possuir 17 caracteres.");
-            return;
-        }
-
-        if (!dados.cor.trim() || !dados.modeloId) {
-            setErro("Informe a cor e selecione o modelo.");
-            return;
+            novosErros.chassi = "O chassi deve possuir 17 caracteres.";
+        } else if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(chassi)) {
+            novosErros.chassi = "O chassi possui caracteres inválidos.";
+        } else if (/^(.)\1{16}$/.test(chassi)) {
+            novosErros.chassi = "Informe um chassi válido.";
         }
 
         if (!Number.isInteger(dados.anoFabricacao) ||
             dados.anoFabricacao < 1900 ||
-            dados.anoFabricacao > new Date().getFullYear() + 1 ||
-            !Number.isFinite(dados.kmRodado) ||
-            dados.kmRodado < 0) {
-            setErro("Informe um ano e uma quilometragem válidos.");
-            return;
+            dados.anoFabricacao > new Date().getFullYear() + 1) {
+            novosErros.anoFabricacao = "Informe um ano de fabricação válido.";
         }
 
-        setErro("");
-        onSave({ ...dados, placa, chassi });
+        if (!cor) {
+            novosErros.cor = "Informe a cor do veículo.";
+        } else if (!/^[\p{L}\s-]+$/u.test(cor) || !/\p{L}/u.test(cor)) {
+            novosErros.cor = "A cor deve possuir somente letras, espaços ou hífens.";
+        }
+
+        if (!Number.isSafeInteger(dados.kmRodado) ||
+            dados.kmRodado < 0) {
+            novosErros.kmRodado = "Informe uma quilometragem inteira e não negativa.";
+        }
+
+        if (!dados.modeloId) {
+            novosErros.modeloId = "Selecione um modelo.";
+        }
+
+        setErros(novosErros);
+
+        if (Object.keys(novosErros).length > 0) return;
+
+        onSave({ ...dados, placa, chassi, cor });
     };
 
     return (
         <Card title={dados.id ? "Editar veículo" : "Novo veículo"}>
-
-            <Alert type="danger" message={erro} />
 
             <div className="row g-3">
 
@@ -71,7 +86,11 @@ export const VeiculoForm = ({
                         type="text"
                         placeholder="ABC1D23"
                         value={dados.placa}
-                        onChange={v => setDados({ ...dados, placa: v })}
+                        onChange={v => {
+                            setDados({ ...dados, placa: v.toUpperCase() });
+                            setErros({ ...erros, placa: "" });
+                        }}
+                        error={erros.placa}
                     />
                 </div>
 
@@ -81,7 +100,11 @@ export const VeiculoForm = ({
                         name="chassi"
                         type="text"
                         value={dados.chassi}
-                        onChange={v => setDados({ ...dados, chassi: v })}
+                        onChange={v => {
+                            setDados({ ...dados, chassi: v.toUpperCase() });
+                            setErros({ ...erros, chassi: "" });
+                        }}
+                        error={erros.chassi}
                     />
                 </div>
 
@@ -90,10 +113,17 @@ export const VeiculoForm = ({
                         label="Ano de fabricação"
                         name="anoFabricacao"
                         type="number"
-                        value={String(dados.anoFabricacao)}
-                        onChange={v => setDados({
-                            ...dados, anoFabricacao: Number(v)
-                        })}
+                        value={Number.isNaN(dados.anoFabricacao)
+                            ? ""
+                            : String(dados.anoFabricacao)}
+                        onChange={v => {
+                            setDados({
+                                ...dados,
+                                anoFabricacao: v === "" ? NaN : Number(v)
+                            });
+                            setErros({ ...erros, anoFabricacao: "" });
+                        }}
+                        error={erros.anoFabricacao}
                     />
                 </div>
 
@@ -103,7 +133,11 @@ export const VeiculoForm = ({
                         name="cor"
                         type="text"
                         value={dados.cor}
-                        onChange={v => setDados({ ...dados, cor: v })}
+                        onChange={v => {
+                            setDados({ ...dados, cor: v });
+                            setErros({ ...erros, cor: "" });
+                        }}
+                        error={erros.cor}
                     />
                 </div>
 
@@ -112,10 +146,17 @@ export const VeiculoForm = ({
                         label="Quilometragem"
                         name="kmRodado"
                         type="number"
-                        value={String(dados.kmRodado)}
-                        onChange={v => setDados({
-                            ...dados, kmRodado: Number(v)
-                        })}
+                        value={Number.isNaN(dados.kmRodado)
+                            ? ""
+                            : String(dados.kmRodado)}
+                        onChange={v => {
+                            setDados({
+                                ...dados,
+                                kmRodado: v === "" ? NaN : Number(v)
+                            });
+                            setErros({ ...erros, kmRodado: "" });
+                        }}
+                        error={erros.kmRodado}
                     />
                 </div>
 
@@ -128,7 +169,11 @@ export const VeiculoForm = ({
                             value: m.id || "",
                             label: `${m.nome} - ${m.ano}`
                         }))}
-                        onChange={v => setDados({ ...dados, modeloId: v })}
+                        onChange={v => {
+                            setDados({ ...dados, modeloId: v });
+                            setErros({ ...erros, modeloId: "" });
+                        }}
+                        error={erros.modeloId}
                     />
                 </div>
 

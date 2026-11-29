@@ -23,20 +23,32 @@ export const CategoriaForm = ({
 
     const salvar = () => {
         const novosErros: Record<string, string> = {};
+        const nome = dados.nome.trim().replace(/\s+/g, " ");
 
-        if (!dados.nome.trim()) {
+        if (!nome) {
             novosErros.nome = "Informe o nome da categoria.";
+        } else if (!/^[\p{L} ]+$/u.test(nome)) {
+            novosErros.nome = "O nome deve conter apenas letras e espaços.";
         }
 
-        if (!Number.isFinite(dados.valorLocacao) || dados.valorLocacao <= 0) {
+        if (!Number.isFinite(dados.valorLocacao)) {
+            novosErros.valorLocacao = "Informe o valor da diária.";
+        } else if (dados.valorLocacao <= 0) {
             novosErros.valorLocacao = "Informe um valor maior que zero.";
+        } else {
+            const centavos = dados.valorLocacao * 100;
+
+            if (!Number.isSafeInteger(Math.round(centavos)) ||
+                Math.abs(centavos - Math.round(centavos)) > 0.00000001) {
+                novosErros.valorLocacao = "Informe um valor com até duas casas decimais.";
+            }
         }
 
         setErros(novosErros);
 
         if (Object.keys(novosErros).length > 0) return;
 
-        onSave({ ...dados, nome: dados.nome.trim() });
+        onSave({ ...dados, nome });
     };
 
     return (
@@ -48,9 +60,10 @@ export const CategoriaForm = ({
                 type="text"
                 value={dados.nome}
                 placeholder="Ex.: Econômico"
-                onChange={value =>
-                    setDados({ ...dados, nome: value })
-                }
+                onChange={value => {
+                    setDados({ ...dados, nome: value });
+                    setErros({ ...erros, nome: "" });
+                }}
                 error={erros.nome}
             />
 
@@ -58,10 +71,16 @@ export const CategoriaForm = ({
                 label="Valor da diária (R$)"
                 name="valorLocacao"
                 type="number"
-                value={String(dados.valorLocacao)}
-                onChange={value =>
-                    setDados({ ...dados, valorLocacao: Number(value) })
-                }
+                value={Number.isNaN(dados.valorLocacao)
+                    ? ""
+                    : String(dados.valorLocacao)}
+                onChange={value => {
+                    setDados({
+                        ...dados,
+                        valorLocacao: value === "" ? NaN : Number(value)
+                    });
+                    setErros({ ...erros, valorLocacao: "" });
+                }}
                 error={erros.valorLocacao}
             />
 

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Crud } from "../../components/Crud";
 import { Alert } from "../../components/Alert";
@@ -116,13 +117,14 @@ export const VeiculoList = () => {
                 );
 
                 if (outros.some(v =>
-                    v.placa.replace(/[\s-]/g, "").toUpperCase() === veiculo.placa
+                    v.placa.replace(/[\s-]/g, "").toUpperCase() ===
+                    veiculo.placa
                 )) {
                     return "Esta placa já está cadastrada.";
                 }
 
                 if (outros.some(v =>
-                    v.chassi.toUpperCase() === veiculo.chassi
+                    v.chassi.trim().toUpperCase() === veiculo.chassi
                 )) {
                     return "Este chassi já está cadastrado.";
                 }

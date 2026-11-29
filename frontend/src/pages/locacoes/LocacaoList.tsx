@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -26,6 +27,7 @@ import { contratoService } from "../../service/contratoService";
 import { vistoriaService } from "../../service/vistoriaService";
 
 export const LocacaoList = () => {
+
     const navigate = useNavigate();
 
     const [locacoes, setLocacoes] = useState<Locacao[]>([]);
@@ -82,13 +84,15 @@ export const LocacaoList = () => {
         listaManutencoes: Manutencao[]
     ) => {
         if (listaLocacoes.some(l =>
-            l.veiculoId === veiculoId && l.status === "ABERTA"
+            l.veiculoId === veiculoId &&
+            l.status === "ABERTA"
         )) {
             return "Este veículo já está alugado.";
         }
 
         if (listaManutencoes.some(m =>
-            m.veiculoId === veiculoId && m.status === "EM_ANDAMENTO"
+            m.veiculoId === veiculoId &&
+            m.status === "EM_ANDAMENTO"
         )) {
             return "Este veículo está em manutenção.";
         }
@@ -97,7 +101,9 @@ export const LocacaoList = () => {
     };
 
     const veiculosDisponiveis = veiculos.filter(v =>
-        v.id && !verificarDisponibilidade(v.id, locacoes, manutencoes)
+        v.id && !verificarDisponibilidade(
+            v.id, locacoes, manutencoes
+        )
     );
 
     const locacoesFiltradas = locacoes.filter(l =>
@@ -105,7 +111,10 @@ export const LocacaoList = () => {
         (!filtroCliente || l.clienteId === filtroCliente)
     );
 
-    const salvar = async (locacao: Locacao, vistoria: Vistoria) => {
+    const salvar = async (
+        locacao: Locacao,
+        vistoria: Vistoria
+    ) => {
         setSalvando(true);
         setErro("");
         setSucesso("");
@@ -121,26 +130,36 @@ export const LocacaoList = () => {
             ]);
 
             const mensagem = verificarDisponibilidade(
-                locacao.veiculoId, listaLocacoes, listaManutencoes
+                locacao.veiculoId,
+                listaLocacoes,
+                listaManutencoes
             );
 
-            if (mensagem) throw new Error(mensagem);
+            if (mensagem) {
+                throw new Error(mensagem);
+            }
 
-            const cliente = await clienteService.buscarPorId(locacao.clienteId);
+            const cliente = await clienteService.buscarPorId(
+                locacao.clienteId
+            );
 
             const hoje = new Date();
             const ano = hoje.getFullYear();
             const mes = String(hoje.getMonth() + 1).padStart(2, "0");
             const dia = String(hoje.getDate()).padStart(2, "0");
+
             const dataHoje = `${ano}-${mes}-${dia}`;
 
             if (!cliente.validadeCnh ||
-                cliente.validadeCnh < dataHoje ||
-                cliente.validadeCnh < locacao.dataRetirada.slice(0, 10)) {
-                throw new Error("O cliente possui CNH vencida.");
+                !Number.isFinite(Date.parse(cliente.validadeCnh)) ||
+                cliente.validadeCnh.slice(0, 10) < dataHoje ||
+                cliente.validadeCnh.slice(0, 10) <
+                    locacao.dataRetirada.slice(0, 10)) {
+                throw new Error("O cliente possui CNH vencida ou inválida.");
             }
 
             const novaLocacao = await locacaoService.criar(locacao);
+
             locacaoId = novaLocacao.id || "";
 
             if (!locacaoId) {
@@ -157,52 +176,82 @@ export const LocacaoList = () => {
             contratoId = contrato.id || "";
 
             const novaVistoria = await vistoriaService.criar({
-                ...vistoria, locacaoId
+                ...vistoria,
+                locacaoId
             });
 
             vistoriaId = novaVistoria.id || "";
 
             setMostrarForm(false);
+
             await carregar();
-            setSucesso("Locação cadastrada com contrato e vistoria de retirada!");
+
+            setSucesso(
+                "Locação cadastrada com contrato e vistoria de retirada!"
+            );
 
         } catch (error) {
             let mensagem = error instanceof Error
-                ? error.message : "Não foi possível cadastrar a locação.";
+                ? error.message
+                : "Não foi possível cadastrar a locação.";
 
             try {
-                if (vistoriaId) await vistoriaService.excluir(vistoriaId);
-                if (contratoId) await contratoService.excluir(contratoId);
-                if (locacaoId) await locacaoService.excluir(locacaoId);
+                if (vistoriaId) {
+                    await vistoriaService.excluir(vistoriaId);
+                }
+
+                if (contratoId) {
+                    await contratoService.excluir(contratoId);
+                }
+
+                if (locacaoId) {
+                    await locacaoService.excluir(locacaoId);
+                }
+
             } catch {
                 mensagem += " Verifique os registros no servidor.";
             }
 
             setErro(mensagem);
+
         } finally {
             setSalvando(false);
         }
     };
 
     const moeda = (valor: number) =>
-        valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        valor.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
 
     const data = (valor: string) =>
         new Date(valor).toLocaleString("pt-BR");
 
     return (
         <div className="container py-3">
+
             <div className="d-flex justify-content-between align-items-center mb-4">
+
                 <h2>Locações</h2>
 
-                <Button value="+ Nova locação" variant="success"
+                <Button
+                    label="+ Nova locação"
+                    variant="success"
                     fullWidth={false}
-                    disabled={mostrarForm || carregando || salvando || !!erro}
+                    disabled={
+                        mostrarForm ||
+                        carregando ||
+                        salvando ||
+                        !!erro
+                    }
                     onClick={() => {
                         setSucesso("");
                         setErro("");
                         setMostrarForm(true);
-                    }} />
+                    }}
+                />
+
             </div>
 
             <Alert type="danger" message={erro} />
@@ -211,61 +260,91 @@ export const LocacaoList = () => {
             {carregando && <p>Carregando registros...</p>}
 
             {erro && !mostrarForm && (
-                <Button value="Tentar novamente" variant="secondary"
-                    fullWidth={false} onClick={() => void carregar()} />
-            )}
-
-            {mostrarForm && (
-                <LocacaoForm
-                    clientes={clientes}
-                    veiculos={veiculosDisponiveis}
-                    modelos={modelos}
-                    categorias={categorias}
-                    salvando={salvando}
-                    onSave={salvar}
-                    onCancel={() => {
-                        setMostrarForm(false);
-                        setErro("");
-                    }}
+                <Button
+                    label="Tentar novamente"
+                    variant="secondary"
+                    fullWidth={false}
+                    onClick={() => void carregar()}
                 />
             )}
 
+            {mostrarForm && (
+                <div onChange={() => setErro("")}>
+                    <LocacaoForm
+                        clientes={clientes}
+                        veiculos={veiculosDisponiveis}
+                        modelos={modelos}
+                        categorias={categorias}
+                        salvando={salvando}
+                        onSave={salvar}
+                        onCancel={() => {
+                            setMostrarForm(false);
+                            setErro("");
+                        }}
+                    />
+                </div>
+            )}
+
             <Card title="Filtros de pesquisa">
+
                 <div className="row g-3">
+
                     <div className="col-md-6">
-                        <Select label="Status" name="filtroStatus"
+                        <Select
+                            label="Status"
+                            name="filtroStatus"
                             value={filtroStatus}
                             options={[
-                                { value: "ABERTA", label: "Aberta" },
-                                { value: "FINALIZADA", label: "Finalizada" },
-                                { value: "CANCELADA", label: "Cancelada" }
+                                {
+                                    value: "ABERTA",
+                                    label: "Aberta"
+                                },
+                                {
+                                    value: "FINALIZADA",
+                                    label: "Finalizada"
+                                },
+                                {
+                                    value: "CANCELADA",
+                                    label: "Cancelada"
+                                }
                             ]}
-                            onChange={setFiltroStatus} />
+                            onChange={setFiltroStatus}
+                        />
                     </div>
 
                     <div className="col-md-6">
-                        <Select label="Cliente" name="filtroCliente"
+                        <Select
+                            label="Cliente"
+                            name="filtroCliente"
                             value={filtroCliente}
                             options={clientes.map(c => ({
                                 value: c.id || "",
                                 label: c.nome
                             }))}
-                            onChange={setFiltroCliente} />
+                            onChange={setFiltroCliente}
+                        />
                     </div>
+
                 </div>
+
             </Card>
 
             <Card title="Locações cadastradas">
+
                 <Table<Locacao>
                     data={locacoesFiltradas}
                     columns={[
                         {
                             label: "Cliente",
-                            render: l => clientes.find(c => c.id === l.clienteId)?.nome || "-"
+                            render: l => clientes.find(
+                                c => c.id === l.clienteId
+                            )?.nome || "-"
                         },
                         {
                             label: "Veículo",
-                            render: l => veiculos.find(v => v.id === l.veiculoId)?.placa || "-"
+                            render: l => veiculos.find(
+                                v => v.id === l.veiculoId
+                            )?.placa || "-"
                         },
                         {
                             label: "Retirada",
@@ -283,8 +362,11 @@ export const LocacaoList = () => {
                             label: "Status",
                             render: l => (
                                 <span className={`badge ${
-                                    l.status === "ABERTA" ? "bg-primary" :
-                                    l.status === "FINALIZADA" ? "bg-success" : "bg-danger"
+                                    l.status === "ABERTA"
+                                        ? "bg-primary"
+                                        : l.status === "FINALIZADA"
+                                            ? "bg-success"
+                                            : "bg-danger"
                                 }`}>
                                     {l.status}
                                 </span>
@@ -293,10 +375,16 @@ export const LocacaoList = () => {
                         {
                             label: "Ações",
                             render: l => (
-                                <Button value="Detalhes" variant="primary"
-                                    size="sm" fullWidth={false}
+                                <Button
+                                    label="Detalhes"
+                                    variant="primary"
+                                    size="sm"
+                                    fullWidth={false}
                                     disabled={!l.id}
-                                    onClick={() => navigate(`/locacoes/${l.id}`)} />
+                                    onClick={() =>
+                                        navigate(`/locacoes/${l.id}`)
+                                    }
+                                />
                             )
                         }
                     ]}
@@ -305,7 +393,9 @@ export const LocacaoList = () => {
                 <small className="text-muted">
                     Total: {locacoesFiltradas.length} registros
                 </small>
+
             </Card>
+
         </div>
     );
 };
