@@ -59,20 +59,26 @@ export const UsuarioForm = (
                         </div>
                         <div className="card-footer">
                             <div className="row m-2">
-                                <div className="col-6">
+                                <div className="col-3">
                                     <Button
                                         value="Cancelar"
                                         variant="secondary"
+                                        size="sm"
+                                        outline
                                         type="button"
                                         onClick={() => onCancel()}
                                     />
                                 </div>
-                                <div className="col-6">
+                                <div className="col-9">
                                     <Button
                                         value={usuarioState.id ? "Atualizar" : "Salvar"}
                                         variant={usuarioState.id ? "warning" : "primary"}
+                                        size="sm"
+                                        fullWidth={false}
+                                        className="rounded-pill px-5 fw-bold"
                                         type="submit"
                                         onClick={() => onSave(usuarioState)}
+                                    
                                     />
                                 </div>
                             </div>
