@@ -17,14 +17,14 @@ import type { Categoria } from "../../models/Categoria";
 import type { Manutencao } from "../../models/Manutencao";
 import type { Vistoria } from "../../models/Vistoria";
 
-import { locacaoService } from "../../services/locacaoService";
-import { clienteService } from "../../services/clienteService";
-import { veiculoService } from "../../services/veiculoService";
-import { modeloService } from "../../services/modeloService";
-import { categoriaService } from "../../services/categoriaService";
-import { manutencaoService } from "../../services/manutencaoService";
-import { contratoService } from "../../services/contratoService";
-import { vistoriaService } from "../../services/vistoriaService";
+import { locacaoService } from "../../service/locacaoService";
+import { clienteService } from "../../service/clienteService";
+import { veiculoService } from "../../service/veiculoService";
+import { modeloService } from "../../service/modeloService";
+import { categoriaService } from "../../service/categoriaService";
+import { manutencaoService } from "../../service/manutencaoService";
+import { contratoService } from "../../service/contratoService";
+import { vistoriaService } from "../../service/vistoriaService";
 
 export const LocacaoList = () => {
 

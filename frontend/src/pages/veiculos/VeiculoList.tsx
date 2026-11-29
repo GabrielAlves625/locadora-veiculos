@@ -5,10 +5,10 @@ import type { Veiculo } from "../../models/Veiculo";
 import type { Modelo } from "../../models/Modelo";
 import type { Locacao } from "../../models/Locacao";
 import type { Manutencao } from "../../models/Manutencao";
-import { veiculoService } from "../../services/veiculoService";
-import { modeloService } from "../../services/modeloService";
-import { locacaoService } from "../../services/locacaoService";
-import { manutencaoService } from "../../services/manutencaoService";
+import { veiculoService } from "../../service/veiculoService";
+import { modeloService } from "../../service/modeloService";
+import { locacaoService } from "../../service/locacaoService";
+import { manutencaoService } from "../../service/manutencaoService";
 import { VeiculoForm } from "./VeiculoForm";
 
 export const VeiculoList = () => {

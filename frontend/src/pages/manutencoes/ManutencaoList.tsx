@@ -3,8 +3,8 @@ import { Crud } from "../../components/Crud";
 import { Alert } from "../../components/Alert";
 import type { Manutencao } from "../../models/Manutencao";
 import type { Veiculo } from "../../models/Veiculo";
-import { manutencaoService } from "../../services/manutencaoService";
-import { veiculoService } from "../../services/veiculoService";
+import { manutencaoService } from "../../service/manutencaoService";
+import { veiculoService } from "../../service/veiculoService";
 import { ManutencaoForm } from "./ManutencaoForm";
 
 export const ManutencaoList = () => {

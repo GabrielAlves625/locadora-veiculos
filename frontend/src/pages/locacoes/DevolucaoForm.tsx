@@ -10,7 +10,7 @@ import { Alert } from "../../components/Alert";
 import type { Locacao } from "../../models/Locacao";
 import type { Vistoria } from "../../models/Vistoria";
 
-import { calcularDiarias } from "../../services/locacaoUtils";
+import { calcularDiarias } from "../../service/locacaoUtils";
 
 interface DevolucaoFormProps {
     locacao: Locacao;

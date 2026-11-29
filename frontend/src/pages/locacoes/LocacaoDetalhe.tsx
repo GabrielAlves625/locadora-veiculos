@@ -16,15 +16,15 @@ import type { Vistoria } from "../../models/Vistoria";
 import type { Pagamento } from "../../models/Pagamento";
 import type { NotaFiscal } from "../../models/NotaFiscal";
 
-import { locacaoService } from "../../services/locacaoService";
-import { clienteService } from "../../services/clienteService";
-import { veiculoService } from "../../services/veiculoService";
-import { contratoService } from "../../services/contratoService";
-import { vistoriaService } from "../../services/vistoriaService";
-import { pagamentoService } from "../../services/pagamentoService";
-import { notaFiscalService } from "../../services/notaFiscalService";
+import { locacaoService } from "../../service/locacaoService";
+import { clienteService } from "../../service/clienteService";
+import { veiculoService } from "../../service/veiculoService";
+import { contratoService } from "../../service/contratoService";
+import { vistoriaService } from "../../service/vistoriaService";
+import { pagamentoService } from "../../service/pagamentoService";
+import { notaFiscalService } from "../../service/notaFiscalService";
 
-import { calcularDiarias } from "../../services/locacaoUtils";
+import { calcularDiarias } from "../../service/locacaoUtils";
 
 export const LocacaoDetalhe = () => {
 

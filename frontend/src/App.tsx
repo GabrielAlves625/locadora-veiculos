@@ -1,4 +1,4 @@
-import { Nav } from "./components/Nav"
+import { Nav } from "./components/Navbar"
 import { AppRouter } from "./routers/app.routers"
 
 

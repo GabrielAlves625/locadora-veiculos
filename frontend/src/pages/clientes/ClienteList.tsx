@@ -1,7 +1,7 @@
 import { Crud } from "../../components/Crud";
 import type { Cliente } from "../../models/Cliente";
-import { clienteService } from "../../services/clienteService";
-import { locacaoService } from "../../services/locacaoService";
+import { clienteService } from "../../service/clienteService";
+import { locacaoService } from "../../service/locacaoService";
 import { ClienteForm } from "./ClienteForm";
 
 export const ClienteList = () => {

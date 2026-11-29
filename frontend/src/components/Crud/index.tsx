@@ -5,7 +5,7 @@ import { Card } from "../Card";
 import { Table } from "../Table";
 import { Alert } from "../Alert";
 import { Modal } from "../Modal";
-import type { ApiService } from "../../services/api";
+import type { ApiService } from "../../service/api";
 
 interface CrudProps<T extends { id?: string }> {
     titulo: string;
