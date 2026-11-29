@@ -127,9 +127,38 @@
       "endereco": "Rua Exemplo, 300"
     }
   ],
-  "locacoes": [],
-  "contratos": [],
-  "vistorias": [],
+  "locacoes": [
+    {
+      "id": "5488",
+      "dataRetirada": "2026-11-29T11:05",
+      "dataDevolucaoPrevista": "2026-12-02T11:00",
+      "kmRetirada": 15000,
+      "valorTotal": 360,
+      "status": "ABERTA",
+      "clienteId": "1",
+      "veiculoId": "1"
+    }
+  ],
+  "contratos": [
+    {
+      "id": "94f5",
+      "numero": "CTR-5488",
+      "dataEmissao": "2026-11-29",
+      "termos": "O cliente compromete-se a conservar o veículo e devolvê-lo na data prevista, responsabilizando-se pelos valores referentes à locação.",
+      "locacaoId": "5488"
+    }
+  ],
+  "vistorias": [
+    {
+      "id": "3641",
+      "tipo": "RETIRADA",
+      "data": "2026-11-29T11:05",
+      "km": 15000,
+      "nivelCombustivel": "Cheio",
+      "observacoes": "Veículo sem avarias",
+      "locacaoId": "5488"
+    }
+  ],
   "pagamentos": [],
   "notasFiscais": []
 }

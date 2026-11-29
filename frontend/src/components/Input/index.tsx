@@ -3,7 +3,7 @@ interface InputProps {
     name?: string;
     label: string;
     visible?: boolean;
-    type: 'text' | 'number' | 'email' | 'password' | 'date';
+    type: "text" | "number" | "email" | "password" | "date" | "datetime-local";
     value: string;
     placeholder?: string;
     disabled?: boolean;

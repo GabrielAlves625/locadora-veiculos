@@ -7,6 +7,7 @@ import { ModeloList } from "../pages/modelos/ModeloList";
 import { VeiculoList } from "../pages/veiculos/VeiculoList";
 import { ClienteList } from "../pages/clientes/ClienteList";
 import { ManutencaoList } from "../pages/manutencoes/ManutencaoList";
+import { LocacaoList } from "../pages/locacoes/LocacaoList";
 
 export const AppRouter = () => {
     return (
@@ -19,6 +20,7 @@ export const AppRouter = () => {
             <Route path="/veiculos" element={<VeiculoList />} />
             <Route path="/clientes" element={<ClienteList />} />
             <Route path="/manutencoes" element={<ManutencaoList />} />
+            <Route path="/locacoes" element={<LocacaoList />} />
         </Routes>
     );
 };

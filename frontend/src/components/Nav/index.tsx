@@ -10,6 +10,7 @@ const links = [
     { nome: "Veículos", rota: "/veiculos" },
     { nome: "Clientes", rota: "/clientes" },
     { nome: "Manutenções", rota: "/manutencoes" },
+    { nome: "Locações", rota: "/locacoes" },
     { nome: "Sobre", rota: "/sobre" }
 ];
     return (
