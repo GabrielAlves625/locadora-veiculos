@@ -85,7 +85,16 @@
       "imagem": ""
     }
   ],
-  "manutencoes": [],
+  "manutencoes": [
+    {
+      "data": "1500-05-12",
+      "descricao": "ooo",
+      "valor": 10,
+      "veiculoId": "1",
+      "status": "CONCLUIDA",
+      "id": "0ced"
+    }
+  ],
   "clientes": [
     {
       "id": "1",

@@ -4,6 +4,9 @@ import { SobrePages } from "../pages/SobrePages";
 import { MarcaList } from "../pages/marcas/MarcaList";
 import { CategoriaList } from "../pages/categorias/CategoriaList";
 import { ModeloList } from "../pages/modelos/ModeloList";
+import { VeiculoList } from "../pages/veiculos/VeiculoList";
+import { ClienteList } from "../pages/clientes/ClienteList";
+import { ManutencaoList } from "../pages/manutencoes/ManutencaoList";
 
 export const AppRouter = () => {
     return (
@@ -13,6 +16,9 @@ export const AppRouter = () => {
             <Route path="/marcas" element={<MarcaList />} />
             <Route path="/categorias" element={<CategoriaList />} />
             <Route path="/modelos" element={<ModeloList />} />
+            <Route path="/veiculos" element={<VeiculoList />} />
+            <Route path="/clientes" element={<ClienteList />} />
+            <Route path="/manutencoes" element={<ManutencaoList />} />
         </Routes>
     );
 };
