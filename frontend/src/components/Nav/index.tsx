@@ -5,6 +5,8 @@ export const Nav = () => {
 const links = [
     { nome: "Início", rota: "/" },
     { nome: "Marcas", rota: "/marcas" },
+    { nome: "Categorias", rota: "/categorias" },
+    { nome: "Modelos", rota: "/modelos" },
     { nome: "Sobre", rota: "/sobre" }
 ];
     return (
