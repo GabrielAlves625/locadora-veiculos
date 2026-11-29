@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Table } from "../../components/Table";
@@ -25,6 +27,8 @@ import { contratoService } from "../../services/contratoService";
 import { vistoriaService } from "../../services/vistoriaService";
 
 export const LocacaoList = () => {
+
+    const navigate = useNavigate();
 
     const [locacoes, setLocacoes] = useState<Locacao[]>([]);
     const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -415,6 +419,24 @@ export const LocacaoList = () => {
                                             : "Cancelada"}
 
                                 </span>
+                            )
+                        },
+
+                        {
+                            label: "Ações",
+                            render: l => (
+
+                                <Button
+                                    value="Detalhes"
+                                    variant="primary"
+                                    size="sm"
+                                    fullWidth={false}
+                                    disabled={!l.id}
+                                    onClick={() =>
+                                        navigate(`/locacoes/${l.id}`)
+                                    }
+                                />
+
                             )
                         }
 
