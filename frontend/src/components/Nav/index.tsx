@@ -1,22 +1,41 @@
-import { Link } from "react-router-dom";
-
+import { NavLink } from "react-router-dom";
 
 export const Nav = () => {
+
+    const links = [
+        { nome: "Início", rota: "/" },
+        { nome: "Usuários", rota: "/usuario" },
+        { nome: "Sobre", rota: "/sobre" }
+    ];
+
     return (
-        <>
-            <div className="d-flex justify-content-center align-items-center bg-dark p-3 mb-3 text-white">
-                <ul className="nav">
-                    <li className="nav-item">
-                        <Link className="nav-link text-white" to="/">Home</Link>
-                    </li>
-                    <li className="nav-item">
-                        <Link className="nav-link text-white" to="/usuario">Usuario</Link>
-                    </li>
-                    <li className="nav-item">
-                        <Link className="nav-link text-white" to="/sobre">Sobre</Link>
-                    </li>
+        <nav className="navbar bg-dark mb-4 shadow-sm" data-bs-theme="dark">
+            <div className="container-fluid gap-3">
+
+                <NavLink className="navbar-brand fw-bold" to="/">
+                    <i className="bi bi-car-front-fill me-2"></i>
+                    Locadora de Veículos
+                </NavLink>
+
+                <ul className="nav flex-wrap">
+                    {links.map((link) => (
+                        <li className="nav-item" key={link.rota}>
+                            <NavLink
+                                to={link.rota}
+                                end
+                                className={({ isActive }) =>
+                                    `nav-link text-white rounded ${
+                                        isActive ? "bg-primary" : ""
+                                    }`
+                                }
+                            >
+                                {link.nome}
+                            </NavLink>
+                        </li>
+                    ))}
                 </ul>
+
             </div>
-        </>
+        </nav>
     );
-}
+};

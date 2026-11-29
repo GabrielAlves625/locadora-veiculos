@@ -1,19 +1,36 @@
-
+import type { ReactNode } from "react";
 
 interface CardProps {
-  title: string;
-  content: string;
-  footer?: string;
+    title: string;
+    content?: ReactNode;
+    footer?: ReactNode;
+    children?: ReactNode;
+    className?: string;
 }
 
-export const Card = ({ title, content, footer }: CardProps) => {
-  return (
-    <div className="card">
-      <div className="card-body">
-        <h5 className="card-title">{title}</h5>
-        <p className="card-text">{content}</p>
-        {footer && <small className="text-muted">{footer}</small>}
-      </div>
-    </div>
-  );
+export const Card = ({
+    title,
+    content,
+    footer,
+    children,
+    className = ""
+}: CardProps) => {
+    return (
+        <div className={`card shadow-sm mb-3 ${className}`}>
+            <div className="card-header fw-bold">
+                {title}
+            </div>
+
+            <div className="card-body">
+                {content}
+                {children}
+            </div>
+
+            {footer && (
+                <div className="card-footer text-body-secondary">
+                    {footer}
+                </div>
+            )}
+        </div>
+    );
 };

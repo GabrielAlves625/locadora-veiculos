@@ -6,11 +6,12 @@ interface InputProps {
     value: string;  
     placeholder?: string;
     disabled?: boolean;
-    error?: string; // Nova prop
+    error?: string;
+    size?: 'sm' | 'lg';
     onChange: (value: string) => void;
 }
 
-export const Input = ({ id, label, visible = true, type, value, placeholder = '', disabled = false, error, onChange }: InputProps) => {
+export const Input = ({ id, label, visible = true, type, value, placeholder = '', disabled = false, error, size, onChange }: InputProps) => {
     return (
         <>
             <div className="d-grid">
@@ -18,7 +19,7 @@ export const Input = ({ id, label, visible = true, type, value, placeholder = ''
                 <input 
                     id={id}
                     type={type} 
-                    className={`form-control mb-1 ${error ? 'is-invalid' : ''}`}
+                    className={`form-control mb-1 ${size ? `form-control-${size}` : ''} ${error ? 'is-invalid' : ''}`}
                     value={value} 
                     placeholder={placeholder} 
                     disabled={disabled} 
