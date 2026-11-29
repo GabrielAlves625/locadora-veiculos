@@ -1,4 +1,3 @@
-
 {
   "marcas": [
     {
@@ -18,17 +17,17 @@
     {
       "id": "1",
       "nome": "Econômico",
-      "valorLocacao": 120.0
+      "valorLocacao": 120
     },
     {
       "id": "2",
       "nome": "Intermediário",
-      "valorLocacao": 150.0
+      "valorLocacao": 150
     },
     {
       "id": "3",
       "nome": "SUV",
-      "valorLocacao": 250.0
+      "valorLocacao": 250
     }
   ],
   "modelos": [

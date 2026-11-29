@@ -2,12 +2,11 @@ import { NavLink } from "react-router-dom";
 
 export const Nav = () => {
 
-    const links = [
-        { nome: "Início", rota: "/" },
-        { nome: "Usuários", rota: "/usuario" },
-        { nome: "Sobre", rota: "/sobre" }
-    ];
-
+const links = [
+    { nome: "Início", rota: "/" },
+    { nome: "Marcas", rota: "/marcas" },
+    { nome: "Sobre", rota: "/sobre" }
+];
     return (
         <nav className="navbar bg-dark mb-4 shadow-sm" data-bs-theme="dark">
             <div className="container-fluid gap-3">
