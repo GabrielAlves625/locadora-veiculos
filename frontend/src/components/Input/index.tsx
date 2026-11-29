@@ -1,7 +1,7 @@
 interface InputProps {
     id?: string;
     label: string;
-    visible?: "none" | "true" | "false";
+    visible?: boolean;
     type: 'text' | 'number' | 'email' | 'password' | 'date'
     value: string;  
     placeholder?: string;
@@ -10,11 +10,11 @@ interface InputProps {
     onChange: (value: string) => void;
 }
 
-export const Input = ({ id, label, visible = "none", type, value, placeholder = '', disabled = false, error, onChange }: InputProps) => {
+export const Input = ({ id, label, visible = true, type, value, placeholder = '', disabled = false, error, onChange }: InputProps) => {
     return (
         <>
             <div className="d-grid">
-                { visible === "true" ? <label htmlFor={id} className="form-label" >{label}</label> : null }
+                {visible && <label htmlFor={id} className="form-label">{label}</label>}
                 <input 
                     id={id}
                     type={type} 
